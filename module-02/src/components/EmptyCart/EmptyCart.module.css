@@ -1,0 +1,9 @@
+.message {
+  margin: 0;
+  padding: 24px;
+  text-align: center;
+  color: #6f6280;
+  background-color: #faf8fc;
+  border: 1px dashed #d6cae6;
+  border-radius: 12px;
+}

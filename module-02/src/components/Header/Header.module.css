@@ -1,0 +1,18 @@
+.header {
+  text-align: center;
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #2b2238;
+}
+
+.description {
+  margin: 0;
+  font-size: 16px;
+  color: #6f6280;
+}
