@@ -3,9 +3,9 @@
 Застосунок **Recipe Finder**: пошук рецептів за назвою, картки страв і модальне
 вікно з подробицями. Задача одна, ментор розвʼязує її по кроках.
 
-Готові стилі лежать у файлах `.module.css` у папках `src/components`. Файли
-компонентів `.tsx` створюються поруч зі стилями. На початку кожного файлу стилів
-написано, які класи є, куди їх додати і які з них додаються динамічно.
+Компоненти з розміткою і стилями вже створено в папці `src/components`. Вони
+статичні: показують дані-приклад і поки не підключені в `App`. На занятті
+додаємо до них пропси, стан, запити та ефекти.
 
 Дані беремо з навчального API [DummyJSON](https://dummyjson.com/docs/recipes).
 Реєстрація і токен не потрібні.
@@ -24,7 +24,7 @@ npm run lint
 npm run build
 ```
 
-## Структура після виконання
+## Структура
 
 ```txt
 src/
@@ -46,47 +46,44 @@ src/
 └── vite-env.d.ts
 ```
 
+Усі файли зі схеми вже є. Створити потрібно тільки `.env.local` (крок 2).
+
+## Тексти повідомлень
+
+| Де                                    | Коли                                | Текст                                            |
+| ------------------------------------- | ----------------------------------- | ------------------------------------------------ |
+| `SearchForm`, `toast.error`           | порожнє поле або самі пробіли       | `Please enter a recipe name.`                    |
+| `recipeService.ts`, `throw new Error` | відповідь неуспішна, `!res.ok`      | `` `Request failed with status ${res.status}` `` |
+| `App`, `toast.error`                  | масив рецептів порожній             | `No recipes found for your request.`             |
+| `ErrorMessage` (уже в компоненті)     | запит завершився будь-якою помилкою | `There was an error, please try again...`        |
+| `App`, клас `message`                 | немає рецептів з обраною складністю | `No recipes with this difficulty.`               |
+
+Якщо немає мережі, `fetch` кидає помилку сам, і власний текст для неї не
+потрібен. Обидві помилки, мережі та `!res.ok`, ловить один `catch`, а користувач
+бачить `ErrorMessage`.
+
 ## Кроки
 
 Кроки 1–6 — основа. Кроки 7–8 виконуємо, якщо лишається час.
 
 ### 🟢 Крок 1. Форма пошуку
 
-Створити компонент `SearchForm`, який передає назву страви в `App` через
-колбек-проп.
+Навчити `SearchForm` передавати назву страви в `App` через колбек-проп.
 
-1. Описати тип `SearchFormProps` з пропсом `onSearch: (query: string) => void`.
-2. Додати розмітку. `fieldId` отримати з хука `useId`, іконку `Search`
-   імпортувати з `lucide-react`.
+1. Описати тип `SearchFormProps` з пропсом `onSearch: (query: string) => void` і
+   додати проп у компонент.
+2. Звʼязати підпис з полем: отримати `fieldId` з хука `useId`, додати `htmlFor`
+   до `label` і такий самий `id` до `input`: `` `${fieldId}-query` ``.
 3. Написати функцію `handleFormSubmit(formData: FormData)` і передати її в
    атрибут `action` форми.
-4. Якщо поле порожнє або містить лише пробіли, показати
-   `toast.error("Please enter a recipe name.")` і вийти з функції.
-5. Інакше викликати `onSearch` з текстом без пробілів на початку й у кінці.
-6. В `App` відрендерити `SearchForm` у шапці та `<Toaster theme="dark" />` в
-   кінці розмітки. Поки що `onSearch` виводить запит у консоль.
-
-```tsx
-<form className={styles.form}>
-  <label className={styles.label} htmlFor={`${fieldId}-query`}>
-    Recipe name
-  </label>
-  <div className={styles.row}>
-    <input
-      className={styles.input}
-      type="text"
-      name="query"
-      id={`${fieldId}-query`}
-      autoComplete="off"
-      placeholder="pasta, salad, chicken..."
-    />
-    <button className={styles.button} type="submit">
-      <Search size={18} />
-      Search
-    </button>
-  </div>
-</form>
-```
+4. Прочитати значення поля `query` з `formData`.
+5. Якщо поле порожнє або містить лише пробіли, показати
+   `toast.error("Please enter a recipe name.")` з бібліотеки `sonner` і вийти з
+   функції.
+6. Інакше викликати `onSearch` з текстом без пробілів на початку й у кінці.
+7. В `App` відрендерити `SearchForm` у шапці під описом і
+   `<Toaster theme="dark" />` з бібліотеки `sonner` у кінці розмітки. Поки що
+   передати в `onSearch` функцію, яка виводить запит у консоль.
 
 **Перевірте:** порожня форма показує сповіщення, а після пошуку запит є в
 консолі й поле очищене.
@@ -94,133 +91,112 @@ src/
 **Що тренуємо:** Form Actions, `FormData`, `useId`, колбек у пропсах, сповіщення
 `sonner`.
 
-### 🟢 Крок 2. Змінна оточення, тип і сервіс
+### 🟢 Крок 2. Змінна оточення, типи і сервіс
 
-Винести запит до API в окрему функцію.
+Винести запит до API в окрему функцію. Файли вже є, у них потрібно дописати типи
+й код.
 
 1. Скопіювати `.env.example` у `.env.local` і перезапустити `npm run dev`.
-2. Описати змінну `VITE_API_URL` у файлі `src/vite-env.d.ts`.
-3. Створити у `src/types/recipe.ts` типи `Difficulty`
-   (`"Easy" | "Medium" | "Hard"`) і `Recipe`.
-4. Створити у `src/services/recipeService.ts` функцію
-   `fetchRecipes(query: string): Promise<Recipe[]>`.
-5. Адреса запиту — `/recipes/search`, параметр — `q`. Додати його через
+2. У `src/vite-env.d.ts` указати тип змінної `VITE_API_URL`.
+3. У `src/types/recipe.ts` замінити `unknown` на правильні типи. `Difficulty` —
+   один із трьох рядків: `"Easy"`, `"Medium"` або `"Hard"`. Типи полів `Recipe`
+   визначити за прикладом відповіді нижче. Для поля `difficulty` використати тип
+   `Difficulty`.
+4. У `src/services/recipeService.ts` прочитати адресу API зі змінної оточення в
+   константу `apiUrl`.
+5. Описати тип відповіді `RecipesResponse` з полем `recipes` — масивом `Recipe`.
+6. Дописати функцію `fetchRecipes`: параметр `query` — рядок, тип результату —
+   `Promise<Recipe[]>`.
+7. Виконати запит на `/recipes/search`. Параметр `q` додати через
    `URLSearchParams`.
-6. Перевірити `res.ok` і кинути помилку, якщо відповідь неуспішна.
-7. Описати тип відповіді `RecipesResponse` з полем `recipes` і повернути з
-   функції масив рецептів.
+8. Якщо `!res.ok`, кинути помилку з текстом
+   `` `Request failed with status ${res.status}` ``.
+9. Прочитати тіло відповіді й повернути з функції масив `recipes`.
 
-```ts
-interface ImportMetaEnv {
-  readonly VITE_API_URL: string;
+Приклад відповіді сервера:
+
+```json
+{
+  "recipes": [
+    {
+      "id": 1,
+      "name": "Classic Margherita Pizza",
+      "image": "https://cdn.dummyjson.com/recipe-images/1.webp",
+      "cuisine": "Italian",
+      "difficulty": "Easy",
+      "prepTimeMinutes": 20,
+      "cookTimeMinutes": 15,
+      "servings": 4,
+      "rating": 4.6,
+      "ingredients": ["Pizza dough", "Tomato sauce"],
+      "instructions": [
+        "Preheat the oven to 475°F (245°C).",
+        "Slice and serve hot."
+      ]
+    }
+  ],
+  "total": 2,
+  "skip": 0,
+  "limit": 2
 }
 ```
 
-```ts
-export type Recipe = {
-  id: number;
-  name: string;
-  image: string;
-  cuisine: string;
-  difficulty: Difficulty;
-  prepTimeMinutes: number;
-  cookTimeMinutes: number;
-  servings: number;
-  rating: number;
-  ingredients: string[];
-  instructions: string[];
-};
-```
+Сервер повертає й інші поля, але ми описуємо тільки ті, які використовуємо.
 
-**Перевірте:** якщо викликати `fetchRecipes("salad")` в обробнику пошуку, у
-консолі буде масив рецептів.
+**Перевірте:** якщо викликати `fetchRecipes("salad").then(console.log)` у
+функції, яку передали в `onSearch`, у консолі буде масив рецептів.
 
 **Що тренуємо:** змінні оточення, `URLSearchParams`, типізацію відповіді
 сервера, перевірку `res.ok`.
 
 ### 🟡 Крок 3. Пошук, завантаження і помилка
 
-Запустити запит із форми та показати його стан.
+Запустити запит із форми та показати його стан. Компоненти `Loader` і
+`ErrorMessage` уже готові.
 
-1. Створити в `App` стани `query`, `recipes` (тип `Recipe[]`), `isLoading` і
-   `isError`.
-2. Написати асинхронну функцію `searchRecipes(newQuery)`. Спершу вона записує
-   `newQuery` у стан `query`, очищає рецепти й помилку та вмикає завантаження.
-3. Викликати `fetchRecipes` у `try…catch`. У `catch` увімкнути `isError`, у
-   `finally` вимкнути `isLoading`.
-4. Якщо масив порожній, показати
+1. Створити в `App` стани: `query` (початкове значення `""`), `recipes` (тип
+   `Recipe[]`, початкове значення `[]`), `isLoading` і `isError` (початкове
+   значення `false`).
+2. Написати асинхронну функцію `searchRecipes(newQuery: string)` і передати її в
+   `onSearch` замість виводу в консоль.
+3. На початку функції записати `newQuery` у стан `query`, очистити рецепти,
+   скинути помилку й увімкнути завантаження.
+4. Викликати `fetchRecipes(newQuery)` у `try…catch` і записати результат у стан
+   `recipes`.
+5. Якщо масив порожній, показати
    `toast.error("No recipes found for your request.")`.
-5. Створити компоненти `Loader` і `ErrorMessage` без пропсів та показати їх за
-   умовою.
-6. Додати в `SearchForm` проп `isLoading: boolean` і передати його в `disabled`
+6. У `catch` увімкнути `isError`, у `finally` вимкнути `isLoading`.
+7. Показати `Loader`, коли `isLoading` дорівнює `true`, і `ErrorMessage`, коли
+   `isError` дорівнює `true`.
+8. Додати в `SearchForm` проп `isLoading: boolean` і передати його в `disabled`
    кнопки.
 
-```tsx
-// Loader
-<p className={styles.text}>Loading recipes, please wait...</p>
-
-// ErrorMessage
-<p className={styles.text}>There was an error, please try again...</p>
-```
-
 **Перевірте:** запит `zzz` показує сповіщення. У DevTools → Network увімкніть
-Offline: новий пошук показує повідомлення про помилку.
+Offline: новий пошук показує `There was an error, please try again...`.
 
 **Що тренуємо:** асинхронний запит з обробника, окремі стани для даних,
 завантаження й помилки, `try…catch…finally`.
 
 ### 🟡 Крок 4. Сітка рецептів
 
-Створити компонент `RecipeGrid` і показати в ньому знайдені рецепти.
+Показати знайдені рецепти в `RecipeGrid`. Розмітка картки вже є, у ній замінюємо
+дані-приклад на справжні.
 
-1. Описати `RecipeGridProps`: `recipes: Recipe[]` і
+1. Описати тип `RecipeGridProps`: `recipes: Recipe[]` і
    `onSelect: (recipe: Recipe) => void`.
-2. Відрендерити картки через `map`, `key` узяти з `recipe.id`.
-3. Порахувати загальний час як суму `prepTimeMinutes` і `cookTimeMinutes`.
-4. Додати до `styles.badge` клас складності через `clsx`: `styles.easy`,
-   `styles.medium` або `styles.hard`.
-5. Клік на картку викликає `onSelect` з рецептом. Поки що `onSelect` в `App`
-   виводить рецепт у консоль.
-6. В `App` показати заголовок і сітку, лише якщо `recipes.length > 0`.
+2. Вивести по одному `li` для кожного рецепта через `map`. `key` узяти з
+   `recipe.id`.
+3. Підставити дані рецепта: `image` і `name` для фото та його `alt`,
+   `difficulty`, `cuisine`, `name`, `servings`.
+4. Час порахувати як суму `prepTimeMinutes` і `cookTimeMinutes`.
+5. Рейтинг показати з одним знаком після коми через `toFixed(1)`.
+6. До базового класу `styles.badge` додати через `clsx` клас складності:
+   `styles.easy`, `styles.medium` або `styles.hard`.
+7. На клік по картці викликати `onSelect` з рецептом.
+8. В `App` показати заголовок і `RecipeGrid`, лише якщо `recipes.length > 0`.
+   Поки що передати в `onSelect` функцію, яка виводить рецепт у консоль.
 
-```tsx
-<ul className={styles.grid}>
-  {/* Елемент для кожного рецепта */}
-  <li>
-    <button type="button" className={styles.card}>
-      <span className={styles.thumb}>
-        <img
-          className={styles.image}
-          src="..."
-          alt="Recipe name"
-          loading="lazy"
-        />
-        {/* Динамічний клас: styles.easy, styles.medium або styles.hard */}
-        <span className={clsx(styles.badge, styles.easy)}>Easy</span>
-      </span>
-      <span className={styles.info}>
-        <span className={styles.cuisine}>Italian</span>
-        <span className={styles.name}>Recipe name</span>
-        <span className={styles.meta}>
-          <span className={styles.metaItem}>
-            <Clock size={16} />
-            35 min
-          </span>
-          <span className={styles.metaItem}>
-            <Users size={16} />4
-          </span>
-          <span className={styles.metaItem}>
-            <Star size={16} />
-            4.9
-          </span>
-        </span>
-      </span>
-    </button>
-  </li>
-</ul>
-```
-
-Розмітка результатів в `App`:
+Розмітка результатів для `App`:
 
 ```tsx
 <section>
@@ -232,80 +208,39 @@ Offline: новий пошук показує повідомлення про п
 ```
 
 **Перевірте:** запит `chicken` показує картки, а бейджі Easy і Medium мають
-різний колір.
+різний колір. Клік на картку виводить рецепт у консоль.
 
 **Що тренуємо:** `map`, `key` з `id`, умовні класи через `clsx`, умовний
 рендеринг порівнянням.
 
 ### 🟡 Крок 5. Модальне вікно
 
-Показати подробиці рецепта у вікні поверх сторінки.
+Показати подробиці рецепта у вікні поверх сторінки. Розмітка вікна вже є в
+`RecipeModal`.
 
-1. Створити в `App` стан `selectedRecipe` типу `Recipe | null` і функцію
-   `closeModal`, яка записує в нього `null`.
-2. Передати в `RecipeGrid` функцію, яка записує обраний рецепт у стан.
-3. Створити компонент `RecipeModal` з пропсами `recipe: Recipe` і
-   `onClose: () => void`.
-4. Відрендерити розмітку через `createPortal` у `document.body`. `titleId`
-   отримати з `useId`.
-5. Закривати вікно кнопкою і кліком на бекдроп. Клік усередині вікна його не
-   закриває: для цього порівняти `event.target` і `event.currentTarget`.
-6. Показувати `RecipeModal` в `App`, лише коли `selectedRecipe` не дорівнює
-   `null`.
+1. Створити в `App` стан `selectedRecipe` типу `Recipe | null` з початковим
+   значенням `null`.
+2. Передати в `onSelect` компонента `RecipeGrid` функцію, яка записує рецепт у
+   `selectedRecipe`.
+3. Створити в `App` функцію `closeModal`, яка записує в `selectedRecipe`
+   значення `null`.
+4. Описати тип `RecipeModalProps`: `recipe: Recipe` і `onClose: () => void`.
+5. Замінити дані-приклад на дані рецепта. Складність вивести малими літерами
+   через `toLowerCase()`.
+6. Вивести інгредієнти та інструкції через `map`. `key` — сам текст рядка.
+7. Звʼязати вікно із заголовком: отримати `titleId` з хука `useId`, додати
+   `id={titleId}` до `h2` і `aria-labelledby={titleId}` до елемента з
+   `role="dialog"`.
+8. Відрендерити розмітку через `createPortal` з `react-dom` у `document.body`.
+9. Закривати вікно кліком на кнопку: викликати `onClose`.
+10. Закривати вікно кліком на бекдроп. Написати
+    `handleBackdropClick(event: React.MouseEvent<HTMLDivElement>)`, яка викликає
+    `onClose`, тільки якщо `event.target === event.currentTarget`.
+11. Показувати `RecipeModal` в `App`, лише коли `selectedRecipe` не дорівнює
+    `null`. Передати в нього `selectedRecipe` і `closeModal`.
 
-```tsx
-<div className={styles.backdrop}>
-  <div
-    className={styles.modal}
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby={titleId}
-  >
-    <button
-      type="button"
-      className={styles.closeButton}
-      aria-label="Close"
-      autoFocus
-    >
-      <X size={20} />
-    </button>
-    <img className={styles.image} src="..." alt="Recipe name" />
-    <div className={styles.content}>
-      <h2 id={titleId} className={styles.title}>
-        Recipe name
-      </h2>
-      <p className={styles.meta}>Italian cuisine, easy to cook</p>
-      <dl className={styles.facts}>
-        <div className={styles.fact}>
-          <dt>Prep</dt>
-          <dd>15 min</dd>
-        </div>
-        <div className={styles.fact}>
-          <dt>Cook</dt>
-          <dd>20 min</dd>
-        </div>
-        <div className={styles.fact}>
-          <dt>Servings</dt>
-          <dd>4</dd>
-        </div>
-      </dl>
-      <h3 className={styles.subtitle}>Ingredients</h3>
-      <ul className={styles.ingredients}>
-        {/* Елемент для кожного інгредієнта, key — його текст */}
-        <li className={styles.ingredient}>Tomato sauce</li>
-      </ul>
-      <h3 className={styles.subtitle}>Instructions</h3>
-      <ol className={styles.instructions}>
-        {/* Елемент для кожного кроку рецепта, клас не потрібен */}
-        <li>Slice and serve hot.</li>
-      </ol>
-    </div>
-  </div>
-</div>
-```
-
-**Перевірте:** вікно закривається кнопкою і кліком на бекдроп, а в DOM воно
-лежить у кінці `body`.
+**Перевірте:** вікно закривається кнопкою і кліком на бекдроп, а клік усередині
+вікна його не закриває. У DOM вікно лежить у кінці `body`.
 
 **Що тренуємо:** портал, стан `null` замість окремого прапорця,
 `React.MouseEvent`, доступність вікна.
@@ -314,15 +249,16 @@ Offline: новий пошук показує повідомлення про п
 
 Додати в `RecipeModal` ефект з очищенням.
 
-1. Додати в ефекті слухач `keydown` на `document`. Клавіша `Escape` викликає
-   `onClose`.
-2. Там само встановити `document.body.style.overflow = "hidden"`.
-3. Повернути з ефекту функцію очищення: вона знімає слухач і повертає прокрутку
-   (`""`).
-4. Указати `onClose` у масиві залежностей.
+1. Оголосити в ефекті функцію `handleKeyDown(event: KeyboardEvent)`. Якщо
+   натиснуто `Escape`, вона викликає `onClose`.
+2. Додати слухач `keydown` на `document`.
+3. Там само встановити `document.body.style.overflow = "hidden"`.
+4. Повернути з ефекту функцію очищення: вона знімає слухач і записує в
+   `overflow` порожній рядок.
+5. Указати `onClose` у масиві залежностей.
 
-**Перевірте:** `Escape` закриває вікно, а сторінка після цього знову
-прокручується.
+**Перевірте:** поки вікно відкрите, сторінка не прокручується. `Escape` закриває
+вікно, і прокрутка знову працює.
 
 **Що тренуємо:** `useEffect`, масив залежностей, функцію очищення, подвійний
 запуск ефекту в StrictMode.
@@ -330,60 +266,57 @@ Offline: новий пошук показує повідомлення про п
 ### 🔴 Крок 7. Популярні рецепти на старті
 
 Поки користувач нічого не шукав, показати шість рецептів з найвищим рейтингом.
+Завантажує їх `App` у ті самі стани, що й пошук, а `PopularRecipes` лише
+показує.
 
-1. Додати в сервіс функцію `fetchPopularRecipes()`. Адреса — `/recipes`,
-   параметри: `sortBy=rating`, `order=desc`, `limit=6`.
-2. Створити компонент `PopularRecipes` з пропсом `onSelect` і власними станами
-   `recipes`, `isLoading` (початкове значення `true`) та `isError`.
-3. Завантажити рецепти в ефекті з порожнім масивом залежностей. Асинхронну
-   функцію оголосити всередині ефекту.
-4. Показати `Loader`, `ErrorMessage` або `RecipeGrid` залежно від стану.
-5. Відрендерити `PopularRecipes` в `App`, лише коли `query === ""`.
+1. Дописати в сервісі функцію `fetchPopularRecipes(): Promise<Recipe[]>`. Адреса
+   — `/recipes`, параметри: `sortBy=rating`, `order=desc`, `limit=6`.
+2. Якщо `!res.ok`, кинути помилку з текстом
+   `` `Request failed with status ${res.status}` ``.
+3. В `App` змінити початкове значення `isLoading` на `true`: запит стартує
+   одразу після монтування.
+4. Додати в `App` ефект з порожнім масивом залежностей. Усередині ефекту
+   оголосити асинхронну функцію `loadPopularRecipes` і одразу викликати її.
+5. У `loadPopularRecipes` викликати `fetchPopularRecipes()` у
+   `try…catch…finally` і оновити стани `recipes`, `isError` та `isLoading`.
+6. Описати тип `PopularRecipesProps`: `recipes: Recipe[]` і
+   `onSelect: (recipe: Recipe) => void`. Відрендерити під заголовком
+   `RecipeGrid`.
+7. Показати `PopularRecipes` в `App`, якщо `query === ""` і рецептів більше
+   нуля. Передати в `onSelect` ту саму функцію, що й у сітку результатів.
+8. Блок результатів пошуку показувати, лише якщо `query !== ""` і рецептів
+   більше нуля.
 
-```tsx
-<section>
-  <h2 className={styles.heading}>Popular recipes</h2>
-  {/* Loader, ErrorMessage, RecipeGrid */}
-</section>
-```
+**Перевірте:** рецепти видно одразу після завантаження сторінки, клік відкриває
+вікно, а після першого пошуку цей блок зникає.
 
-**Перевірте:** рецепти видно одразу після завантаження сторінки, а після першого
-пошуку цей блок зникає.
-
-**Що тренуємо:** запит в ефекті, `async/await` усередині ефекту, повторне
-використання компонентів.
+**Що тренуємо:** запит в ефекті, `async/await` усередині ефекту, спільний стан
+для двох запитів, повторне використання компонентів.
 
 ### 🔴 Крок 8. Фільтр за складністю (додатково)
 
 Відфільтрувати знайдені рецепти без нового запиту.
 
-1. Створити в `App` стан `difficulty` типу `Difficulty | ""`. Порожній рядок
-   означає «усі».
-2. Створити компонент `DifficultyFilter` з пропсами `value` та `onChange`.
-   Елемент `select` зробити контрольованим.
-3. Обчислити `visibleRecipes` під час рендеру через `filter`, без окремого
-   стану.
-4. Скидати фільтр на початку кожного нового пошуку.
-5. Якщо після фільтрації рецептів немає, показати повідомлення.
+1. Створити в `App` стан `difficulty` типу `Difficulty | ""` з початковим
+   значенням `""`. Порожній рядок означає «усі».
+2. Описати тип `DifficultyFilterProps`: `value: Difficulty | ""` і
+   `onChange: (difficulty: Difficulty | "") => void`.
+3. Зробити `select` контрольованим: `value` з пропсу і обробник
+   `handleChange(event: React.ChangeEvent<HTMLSelectElement>)`.
+4. У `handleChange` викликати `onChange` з `event.currentTarget.value`. Це
+   значення має тип `string`, тому уточнити його через `as Difficulty | ""`.
+5. Обчислити в `App` масив `visibleRecipes` під час рендеру через `filter`, без
+   окремого стану. Передати його в `RecipeGrid` замість `recipes`.
+6. Відрендерити `DifficultyFilter` усередині `.toolbar` після заголовка.
+7. Скидати `difficulty` до `""` на початку `searchRecipes`.
+8. Якщо після фільтрації рецептів немає, замість сітки показати повідомлення:
 
 ```tsx
-// DifficultyFilter, рендериться в App усередині .toolbar
-<label className={styles.label}>
-  Difficulty
-  <select className={styles.select}>
-    <option value="">All</option>
-    <option value="Easy">Easy</option>
-    <option value="Medium">Medium</option>
-    <option value="Hard">Hard</option>
-  </select>
-</label>
-
-// App
 <p className={styles.message}>No recipes with this difficulty.</p>
 ```
 
-**Перевірте:** запит `chicken` і фільтр Easy показують менше карток, а Hard
-показує повідомлення.
+**Перевірте:** запит `chicken` і фільтр Easy показують менше карток, Hard
+показує повідомлення, а новий пошук скидає фільтр.
 
 **Що тренуємо:** контрольований елемент, `React.ChangeEvent`, похідні дані,
 підйом стану.

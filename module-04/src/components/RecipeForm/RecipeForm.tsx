@@ -7,8 +7,10 @@
  * Крок 3. Правила схеми, zodResolver, noValidate і помилки під полями.
  * Крок 4. Особливі поля: числа, необовʼязковий email, дата.
  * Крок 5. Відправка рецепта на сервер через createRecipe.
+ *         Сповіщення: toast.success(`Recipe added: ${recipe.name}`)
  * Крок 6. Скидання форми в ефекті після успішної відправки.
  * Крок 7. Помилка сервера над кнопкою через setError("root", ...).
+ *         Якщо помилка не є екземпляром Error: "Something went wrong. Try again."
  *
  * Помилку показуємо останнім елементом усередині свого .field або .group:
  *   {errors.name && <p className={styles.error}>{errors.name.message}</p>}

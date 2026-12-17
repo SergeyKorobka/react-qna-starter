@@ -1,16 +1,20 @@
 /*
  * Recipe Finder: пошук рецептів. Повний опис кроків — у README.md.
  *
+ * Компоненти з розміткою і стилями вже створено в папці src/components.
+ * У App їх поки не підключено: імпортуйте кожен на своєму кроці.
+ *
  * Крок 1. Форма пошуку SearchForm у шапці та Toaster.
- * Крок 2. Змінна оточення, тип Recipe і сервіс fetchRecipes.
+ * Крок 2. Змінна оточення, типи і сервіс fetchRecipes.
  * Крок 3. Стани query, recipes, isLoading, isError і функція searchRecipes.
  * Крок 4. Сітка карток RecipeGrid.
  * Крок 5. Модальне вікно RecipeModal.
  * Крок 6. Escape і блокування прокрутки в ефекті.
- * Крок 7. Популярні рецепти на старті PopularRecipes.
+ * Крок 7. Ефект із запитом популярних рецептів і компонент PopularRecipes.
  * Крок 8. Фільтр за складністю DifficultyFilter (додатково).
  *
- * Усі стилі готові. Які класи потрібні, написано на початку кожного файлу .module.css.
+ * Тексти сповіщень для searchRecipes:
+ *   нічого не знайдено — toast.error("No recipes found for your request.")
  */
 
 import styles from "./App.module.css";
@@ -34,8 +38,11 @@ export function App() {
               <div className={styles.toolbar}>
                 <h2 className={styles.heading}>Results for “{query}”</h2>
               </div>
-              <RecipeGrid recipes={recipes} onSelect={...} />
+              <RecipeGrid />
             </section>
+        */}
+        {/* Крок 8: <DifficultyFilter /> усередині .toolbar, а якщо рецептів з обраною складністю немає:
+            <p className={styles.message}>No recipes with this difficulty.</p>
         */}
       </main>
 
