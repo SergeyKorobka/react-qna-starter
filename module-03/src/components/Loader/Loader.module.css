@@ -1,0 +1,29 @@
+/*
+ * Крок 3. Один клас .text. Кружечок, що обертається, малює псевдоелемент ::before,
+ * додаткова розмітка не потрібна.
+ */
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 48px 20px;
+  color: var(--color-text-muted);
+}
+
+.text::before {
+  content: "";
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,175 @@
+/*
+ * Крок 5. Структура вікна:
+ *   div.backdrop → div.modal → button.closeButton
+ *                            → img.image
+ *                            → div.content → h2.title, p.meta, dl.facts → div.fact
+ *                                          → h3.subtitle, ul.ingredients, ol.instructions
+ *
+ * Елементи, які додаються через map:
+ *   <li key={ingredient} className={styles.ingredient}>{ingredient}</li>
+ *   <li key={instruction}>{instruction}</li>   — клас не потрібен
+ */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: var(--color-backdrop);
+  backdrop-filter: blur(4px);
+  animation: fade 0.2s ease;
+}
+
+.modal {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  max-height: 100%;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  animation: rise 0.25s ease;
+}
+
+.closeButton {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  cursor: pointer;
+  transition:
+    transform 0.25s ease,
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.closeButton:hover {
+  transform: rotate(90deg);
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+}
+
+.image {
+  width: 100%;
+  height: clamp(180px, 36vh, 300px);
+  object-fit: cover;
+}
+
+.content {
+  padding: 24px;
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.meta {
+  margin-top: 4px;
+  color: var(--color-text-muted);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 20px 0 0;
+}
+
+.fact {
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-s);
+  text-align: center;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.fact:hover {
+  border-color: var(--color-border-hover);
+  background-color: var(--color-surface-hover);
+}
+
+.fact dt {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.fact dd {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin: 26px 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.ingredients {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ingredient {
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 14px;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.ingredient:hover {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent-soft);
+}
+
+.instructions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding-left: 22px;
+}
+
+.instructions li::marker {
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}

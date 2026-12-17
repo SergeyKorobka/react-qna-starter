@@ -1,0 +1,59 @@
+:root {
+  color-scheme: dark;
+
+  --color-bg: #0f1412;
+  --color-surface: #18201c;
+  --color-surface-hover: #202b25;
+  --color-border: #2c3932;
+  --color-border-hover: #4b6154;
+  --color-text: #eef3ee;
+  --color-text-muted: #9db0a5;
+  --color-accent: #a6e06b;
+  --color-accent-hover: #bdf087;
+  --color-accent-soft: rgb(166 224 107 / 14%);
+  --color-on-accent: #12200a;
+  --color-warning: #f2c063;
+  --color-warning-soft: rgb(242 192 99 / 14%);
+  --color-error: #ff9a8c;
+  --color-error-soft: rgb(255 154 140 / 12%);
+  --color-backdrop: rgb(6 9 8 / 78%);
+  --shadow-card: 0 14px 30px rgb(0 0 0 / 45%);
+  --shadow-accent: 0 6px 20px rgb(166 224 107 / 25%);
+  --radius-s: 10px;
+  --radius-m: 16px;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  min-height: 100vh;
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

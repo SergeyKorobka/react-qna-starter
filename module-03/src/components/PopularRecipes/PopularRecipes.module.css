@@ -1,0 +1,12 @@
+/*
+ * Крок 7. Клас потрібен лише заголовку:
+ *   <h2 className={styles.heading}>Popular recipes</h2>
+ * Loader, ErrorMessage і RecipeGrid мають власні стилі.
+ */
+
+.heading {
+  margin-bottom: 20px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
