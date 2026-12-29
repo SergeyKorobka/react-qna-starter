@@ -1,26 +1,27 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --color-bg: #0f1412;
-  --color-surface: #18201c;
-  --color-surface-hover: #202b25;
-  --color-border: #2c3932;
-  --color-border-hover: #4b6154;
-  --color-text: #eef3ee;
-  --color-text-muted: #9db0a5;
-  --color-accent: #a6e06b;
-  --color-accent-hover: #bdf087;
-  --color-accent-soft: rgb(166 224 107 / 14%);
-  --color-on-accent: #12200a;
-  --color-warning: #f2c063;
-  --color-warning-soft: rgb(242 192 99 / 14%);
-  --color-error: #ff9a8c;
-  --color-error-soft: rgb(255 154 140 / 12%);
-  --color-backdrop: rgb(6 9 8 / 78%);
-  --shadow-card: 0 14px 30px rgb(0 0 0 / 45%);
-  --shadow-accent: 0 6px 20px rgb(166 224 107 / 25%);
-  --radius-s: 10px;
-  --radius-m: 16px;
+  --color-bg: #fdf6ec;
+  --color-surface: #ffffff;
+  --color-surface-hover: #fbeee0;
+  --color-border: #ecdcc6;
+  --color-border-hover: #9c8670;
+  --color-text: #2e211a;
+  --color-text-muted: #75614f;
+  --color-accent: #c23b22;
+  --color-accent-hover: #a02d17;
+  --color-accent-soft: rgb(194 59 34 / 9%);
+  --color-on-accent: #ffffff;
+  --color-success: #4c7328;
+  --color-warning: #96590a;
+  --color-warning-soft: rgb(150 89 10 / 10%);
+  --color-error: #b3201a;
+  --color-error-soft: #fdebe7;
+  --color-backdrop: rgb(46 33 26 / 62%);
+  --shadow-card: 0 14px 30px rgb(94 58 28 / 16%);
+  --shadow-accent: 0 6px 20px rgb(194 59 34 / 22%);
+  --radius-s: 14px;
+  --radius-m: 22px;
 }
 
 html {

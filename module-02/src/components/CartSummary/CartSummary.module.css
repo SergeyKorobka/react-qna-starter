@@ -4,42 +4,42 @@
   margin: 0;
   padding: 12px 0;
   font-size: 15px;
-  color: #6f6280;
+  color: #75614f;
 }
 
 .stat + .stat {
-  border-top: 1px solid #eee8f5;
+  border-top: 1px solid #f3e6d5;
 }
 
 .stat strong {
   font-weight: 700;
-  color: #2b2238;
+  color: #2e211a;
 }
 
 .discount strong {
-  color: #2f7d55;
+  color: #4c7328;
 }
 
 .button {
   width: 100%;
   margin-top: 12px;
   padding: 14px 16px;
-  border: 1px solid #e3dbee;
+  border: 1px solid #ecdcc6;
   border-radius: 12px;
   font: inherit;
   font-size: 16px;
   font-weight: 600;
-  color: #2b2238;
-  background-color: #ece6f3;
+  color: #2e211a;
+  background-color: #f3e6d5;
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
 
 .button:hover {
-  background-color: #e0d5ec;
+  background-color: #ecdcc6;
 }
 
 .button:focus-visible {
-  outline: 2px solid #2b2238;
+  outline: 2px solid #2e211a;
   outline-offset: 2px;
 }

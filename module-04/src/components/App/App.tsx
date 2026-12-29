@@ -40,7 +40,7 @@ export function App() {
         </aside>
       </main>
 
-      {/* Крок 5: <Toaster theme="dark" /> */}
+      {/* Крок 5: <Toaster theme="light" /> */}
     </>
   );
 }

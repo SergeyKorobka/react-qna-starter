@@ -47,7 +47,7 @@ export function App() {
       </main>
 
       {/* Крок 5: <RecipeModal />, якщо рецепт обрано */}
-      {/* Крок 1: <Toaster theme="dark" /> */}
+      {/* Крок 1: <Toaster theme="light" /> */}
     </div>
   );
 }

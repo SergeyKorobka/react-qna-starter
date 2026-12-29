@@ -1,7 +1,7 @@
 .panel {
   padding: 20px 24px;
   background-color: #ffffff;
-  border: 1px solid #e3dbee;
+  border: 1px solid #ecdcc6;
   border-radius: 16px;
 }
 
@@ -9,5 +9,5 @@
   margin: 0 0 12px;
   font-size: 20px;
   font-weight: 700;
-  color: #2b2238;
+  color: #2e211a;
 }
