@@ -1,0 +1,21 @@
+.badge {
+  display: inline-block;
+  padding: 4px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  background-color: var(--color-surface);
+}
+
+.easy {
+  color: var(--color-success);
+}
+
+.medium {
+  color: var(--color-warning);
+}
+
+.hard {
+  color: var(--color-error);
+}

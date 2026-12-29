@@ -1,0 +1,21 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-m);
+  background-color: var(--color-surface);
+}
+
+.title {
+  font-size: 28px;
+}
+
+.switch {
+  font-size: 15px;
+  text-align: center;
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,71 @@
+:root {
+  color-scheme: light;
+
+  --color-bg: #fdf6ec;
+  --color-surface: #ffffff;
+  --color-surface-hover: #fbeee0;
+  --color-border: #ecdcc6;
+  --color-input-border: #9c8670;
+  --color-text: #2e211a;
+  --color-text-muted: #75614f;
+  --color-accent: #c23b22;
+  --color-accent-hover: #a02d17;
+  --color-accent-soft: rgb(194 59 34 / 9%);
+  --color-on-accent: #ffffff;
+  --color-success: #4c7328;
+  --color-warning: #96590a;
+  --color-error: #b3201a;
+  --color-error-soft: #fdebe7;
+  --shadow-card: 0 14px 30px rgb(94 58 28 / 16%);
+
+  --width-page: 1120px;
+  --width-column: 760px;
+  --radius-s: 14px;
+  --radius-m: 22px;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+main {
+  flex-grow: 1;
+  width: 100%;
+  max-width: var(--width-page);
+  margin: 0 auto;
+  padding: 36px 20px 64px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 36px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+a {
+  color: var(--color-accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
