@@ -4,6 +4,7 @@ import { useEffect, useId } from "react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { loginAction } from "@/actions/auth";
 import { Button } from "@/components/Button/Button";
 import { authFormSchema, type AuthFormValues } from "@/schemas/auth";
 import styles from "./LoginForm.module.css";
@@ -15,6 +16,7 @@ export function LoginForm() {
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(authFormSchema),
@@ -27,9 +29,11 @@ export function LoginForm() {
     return () => reset();
   }, [reset]);
 
-  // Крок 3. Викличте loginAction і покажіть помилку через setError("root", …)
-  const handleFormSubmit = (values: AuthFormValues) => {
-    console.log(values);
+  // Після успіху дія переходить на /recipes, сюди повертається лише помилка.
+  const handleFormSubmit = async (values: AuthFormValues) => {
+    const result = await loginAction(values);
+
+    setError("root", { message: result.error });
   };
 
   return (

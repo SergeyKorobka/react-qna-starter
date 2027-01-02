@@ -1,5 +1,4 @@
-// Крок 1. Форма пошуку: пропси, useId, Form Actions і сповіщення.
-// Крок 3. Неактивна кнопка під час запиту.
+// Крок 4. Форма пошуку: пропси, useId, Form Actions і неактивна кнопка під час запиту.
 
 import { Search } from "lucide-react";
 import styles from "./SearchForm.module.css";

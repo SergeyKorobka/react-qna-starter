@@ -1,3 +1,3 @@
-// Крок 6. Перший рядок файлу — "use server". Дія createRecipeAction
+// Крок 5. Перший рядок файлу — "use server". Дія createRecipeAction
 
-// Крок 8. Дія deleteRecipeAction
+// Крок 6. Дія deleteRecipeAction

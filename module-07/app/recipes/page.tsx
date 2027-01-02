@@ -3,7 +3,6 @@ import { Plus } from "lucide-react";
 import { ButtonLink } from "@/components/Button/ButtonLink";
 import { CuisineFilter } from "@/components/CuisineFilter/CuisineFilter";
 import { MessagePanel } from "@/components/MessagePanel/MessagePanel";
-import { Pagination } from "@/components/Pagination/Pagination";
 import { RecipeGrid } from "@/components/RecipeGrid/RecipeGrid";
 import { SearchBox } from "@/components/SearchBox/SearchBox";
 import { getCuisines } from "@/services/cuisines";
@@ -34,11 +33,9 @@ async function RecipesContent({ searchParams }: RecipesContentProps) {
   const query = await searchParams;
   const search = getSearchParam(query.search);
   const cuisine = getSearchParam(query.cuisine);
-  const requestedPage = getSearchParam(query.page);
-  const filters = { search, cuisine };
 
-  const [{ recipes, page, totalPages }, cuisines] = await Promise.all([
-    getRecipes({ ...filters, page: requestedPage }),
+  const [{ recipes }, cuisines] = await Promise.all([
+    getRecipes({ search, cuisine }),
     getCuisines(),
   ]);
 
@@ -56,9 +53,6 @@ async function RecipesContent({ searchParams }: RecipesContentProps) {
           text="Try another name or cuisine."
           role="status"
         />
-      )}
-      {recipes.length > 0 && totalPages > 1 && (
-        <Pagination page={page} totalPages={totalPages} filters={filters} />
       )}
     </>
   );

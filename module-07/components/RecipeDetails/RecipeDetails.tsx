@@ -20,7 +20,7 @@ export function RecipeDetails({ recipe }: RecipeDetailsProps) {
       <article className={styles.card}>
         <Image
           className={styles.image}
-          src={recipe.image ?? "/recipe-placeholder.png"}
+          src={recipe.image}
           alt=""
           width={760}
           height={428}

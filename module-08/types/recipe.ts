@@ -3,8 +3,7 @@ export type Difficulty = "Easy" | "Medium" | "Hard";
 export type Recipe = {
   id: string;
   name: string;
-  // null — у рецепта, який додав користувач
-  image: string | null;
+  image: string;
   cuisine: string;
   difficulty: Difficulty;
   timeMinutes: number;
@@ -26,7 +25,6 @@ export type RecipesResponse = {
 export type RecipesQuery = {
   search?: string;
   cuisine?: string;
-  page?: string;
 };
 
 // Дані, які застосунок надсилає на сервер. Решту полів додає сам сервер.

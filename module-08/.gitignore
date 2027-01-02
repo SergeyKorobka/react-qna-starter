@@ -7,9 +7,6 @@
 next-env.d.ts
 *.tsbuildinfo
 
-# local API data
-/server/db.json
-
 # env files
 .env*.local
 

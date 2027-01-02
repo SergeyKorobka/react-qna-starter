@@ -31,7 +31,7 @@ export function Header() {
         </Suspense>
         <div className={styles.actions}>
           <ThemeToggle />
-          {/* Крок 5. Обгорніть у Suspense, у fallback — div з класом styles.userMenuFallback */}
+          {/* Крок 4. Обгорніть у Suspense, у fallback — div з класом styles.userMenuFallback */}
           <UserMenu />
         </div>
       </div>

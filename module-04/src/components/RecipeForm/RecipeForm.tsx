@@ -2,25 +2,22 @@
  * Розмітка форми готова, класи розставлено. Форма поки нічого не робить:
  * кнопка Add recipe просто перезавантажує сторінку.
  *
- * Крок 2. Схема recipeSchema без правил, тип RecipeFormValues, useForm і register
- *         для кожного поля. Першим рядком тіла компонента — директива "use no memo";
- * Крок 3. Правила схеми, zodResolver, noValidate і помилки під полями.
- * Крок 4. Особливі поля: числа, необовʼязковий email, дата.
- * Крок 5. Відправка рецепта на сервер через createRecipe.
- *         Сповіщення: toast.success(`Recipe added: ${recipe.name}`)
- * Крок 6. Скидання форми в ефекті після успішної відправки.
- * Крок 7. Помилка сервера над кнопкою через setError("root", ...).
- *         Якщо помилка не є екземпляром Error: "Something went wrong. Try again."
- *
- * Помилку показуємо останнім елементом усередині свого .field або .group:
- *   {errors.name && <p className={styles.error}>{errors.name.message}</p>}
- * Рамка такого поля стане червоною сама.
+ * Крок 1. useForm, register для кожного поля і handleSubmit.
+ *         Першим рядком тіла компонента — директива "use no memo";
+ * Крок 2. Схема recipeFormSchema, zodResolver, noValidate і помилки під полями.
+ * Крок 3. Правила й помилки для чисел.
+ * Крок 4. Відправка рецепта через createRecipe, сповіщення і скидання форми.
+ * Крок 5. Помилка сервера над кнопкою через setError("root", ...).
  */
 
 import { useId } from "react";
 import styles from "./RecipeForm.module.css";
 
-export function RecipeForm() {
+type RecipeFormProps = {
+  cuisines: string[];
+};
+
+export function RecipeForm({ cuisines }: RecipeFormProps) {
   const fieldId = useId();
 
   return (
@@ -29,13 +26,8 @@ export function RecipeForm() {
         <label className={styles.label} htmlFor={`${fieldId}-name`}>
           Recipe name
         </label>
-        <input
-          className={styles.input}
-          type="text"
-          id={`${fieldId}-name`}
-          placeholder="Grandma's borscht"
-        />
-        {/* Крок 3: {errors.name && <p className={styles.error}>{errors.name.message}</p>} */}
+        <input className={styles.input} type="text" id={`${fieldId}-name`} />
+        {/* Крок 2: {errors.name && <p className={styles.error}>{errors.name.message}</p>} */}
       </div>
 
       <div className={styles.row}>
@@ -45,33 +37,40 @@ export function RecipeForm() {
           </label>
           <select className={styles.input} id={`${fieldId}-cuisine`}>
             <option value="">Choose a cuisine</option>
-            {/* Крок 2: <option key={cuisine} value={cuisine}>{cuisine}</option> */}
+            {cuisines.map((cuisine) => (
+              <option key={cuisine} value={cuisine}>
+                {cuisine}
+              </option>
+            ))}
           </select>
-          {/* Крок 3: {errors.cuisine && <p className={styles.error}>{errors.cuisine.message}</p>} */}
+          {/* Крок 2: {errors.cuisine && <p className={styles.error}>{errors.cuisine.message}</p>} */}
         </div>
-
         <div className={styles.field}>
-          <label className={styles.label} htmlFor={`${fieldId}-date`}>
-            Publish date
+          <label className={styles.label} htmlFor={`${fieldId}-difficulty`}>
+            Difficulty
           </label>
-          <input className={styles.input} type="date" id={`${fieldId}-date`} />
-          {/* Крок 3: {errors.publishDate && <p className={styles.error}>{errors.publishDate.message}</p>} */}
+          <select className={styles.input} id={`${fieldId}-difficulty`}>
+            <option value="">Choose a difficulty</option>
+            <option value="Easy">Easy</option>
+            <option value="Medium">Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+          {/* Крок 2: {errors.difficulty && <p className={styles.error}>{errors.difficulty.message}</p>} */}
         </div>
       </div>
 
       <div className={styles.row}>
         <div className={styles.field}>
           <label className={styles.label} htmlFor={`${fieldId}-time`}>
-            Prep time, min
+            Time, min
           </label>
           <input
             className={styles.input}
             type="number"
             id={`${fieldId}-time`}
           />
-          {/* Крок 3: {errors.prepTimeMinutes && <p className={styles.error}>{errors.prepTimeMinutes.message}</p>} */}
+          {/* Крок 3: {errors.timeMinutes && <p className={styles.error}>{errors.timeMinutes.message}</p>} */}
         </div>
-
         <div className={styles.field}>
           <label className={styles.label} htmlFor={`${fieldId}-servings`}>
             Servings
@@ -85,66 +84,25 @@ export function RecipeForm() {
         </div>
       </div>
 
-      <fieldset className={styles.group}>
-        <legend className={styles.label}>Difficulty</legend>
-        <div className={styles.options}>
-          <label className={styles.option}>
-            <input type="radio" value="Easy" />
-            Easy
-          </label>
-          <label className={styles.option}>
-            <input type="radio" value="Medium" />
-            Medium
-          </label>
-          <label className={styles.option}>
-            <input type="radio" value="Hard" />
-            Hard
-          </label>
-        </div>
-        {/* Крок 3: {errors.difficulty && <p className={styles.error}>{errors.difficulty.message}</p>} */}
-      </fieldset>
-
-      <fieldset className={styles.group}>
-        <legend className={styles.label}>Meal type (optional)</legend>
-        <div className={styles.options}>
-          <label className={styles.option}>
-            <input type="checkbox" value="Breakfast" />
-            Breakfast
-          </label>
-          <label className={styles.option}>
-            <input type="checkbox" value="Lunch" />
-            Lunch
-          </label>
-          <label className={styles.option}>
-            <input type="checkbox" value="Dinner" />
-            Dinner
-          </label>
-          <label className={styles.option}>
-            <input type="checkbox" value="Dessert" />
-            Dessert
-          </label>
-        </div>
-      </fieldset>
-
       <div className={styles.field}>
         <label className={styles.label} htmlFor={`${fieldId}-ingredients`}>
           Ingredients, one per line
         </label>
         <textarea className={styles.textarea} id={`${fieldId}-ingredients`} />
-        {/* Крок 3: {errors.ingredients && <p className={styles.error}>{errors.ingredients.message}</p>} */}
+        {/* Крок 2: {errors.ingredients && <p className={styles.error}>{errors.ingredients.message}</p>} */}
       </div>
 
       <div className={styles.field}>
-        <label className={styles.label} htmlFor={`${fieldId}-email`}>
-          Author email (optional)
+        <label className={styles.label} htmlFor={`${fieldId}-instructions`}>
+          Instructions, one step per line
         </label>
-        <input className={styles.input} type="email" id={`${fieldId}-email`} />
-        {/* Крок 3: {errors.authorEmail && <p className={styles.error}>{errors.authorEmail.message}</p>} */}
+        <textarea className={styles.textarea} id={`${fieldId}-instructions`} />
+        {/* Крок 2: {errors.instructions && <p className={styles.error}>{errors.instructions.message}</p>} */}
       </div>
 
-      {/* Крок 7: {errors.root && <p className={styles.formError}>{errors.root.message}</p>} */}
+      {/* Крок 5: {errors.root && <p className={styles.formError}>{errors.root.message}</p>} */}
 
-      {/* Крок 5: disabled={isSubmitting}, а текст під час запиту — Adding... */}
+      {/* Крок 4: disabled={isSubmitting}, а текст під час запиту — Adding... */}
       <button className={styles.button} type="submit">
         Add recipe
       </button>

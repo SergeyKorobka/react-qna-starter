@@ -39,7 +39,7 @@ export function RecipeForm({ cuisines }: RecipeFormProps) {
     return () => reset();
   }, [reset]);
 
-  // Крок 6. Викличте createRecipeAction і покажіть помилку через setError("root", …)
+  // Крок 5. Викличте createRecipeAction і покажіть помилку через setError("root", …)
   const handleFormSubmit = (values: RecipeFormValues) => {
     console.log(values);
   };

@@ -15,7 +15,7 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
       <span className={styles.thumb}>
         <Image
           className={styles.image}
-          src={recipe.image ?? "/recipe-placeholder.png"}
+          src={recipe.image}
           alt=""
           width={400}
           height={300}

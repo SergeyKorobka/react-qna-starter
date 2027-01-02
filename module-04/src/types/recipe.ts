@@ -1,15 +1,27 @@
-// Крок 1. Назва типу і поля готові. Замініть unknown на правильні типи.
-// authorEmail і publishDate зробіть необовʼязковими: ми їх надсилаємо,
-// але сервер не повертає їх у відповіді.
+export type Difficulty = "Easy" | "Medium" | "Hard";
+
 export type Recipe = {
-  id: unknown;
-  name: unknown;
-  cuisine: unknown;
-  difficulty: unknown;
-  mealType: unknown;
-  prepTimeMinutes: unknown;
-  servings: unknown;
-  ingredients: unknown;
-  authorEmail: unknown;
-  publishDate: unknown;
+  id: string;
+  name: string;
+  image: string;
+  cuisine: string;
+  difficulty: Difficulty;
+  timeMinutes: number;
+  servings: number;
+  // null — рецепт ще ніхто не оцінив.
+  rating: number | null;
+  ingredients: string[];
+  instructions: string[];
 };
+
+// Дані, які надсилаємо на сервер. Решту полів додає він сам.
+export type RecipePayload = Pick<
+  Recipe,
+  | "name"
+  | "cuisine"
+  | "difficulty"
+  | "timeMinutes"
+  | "servings"
+  | "ingredients"
+  | "instructions"
+>;

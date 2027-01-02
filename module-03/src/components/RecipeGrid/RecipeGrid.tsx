@@ -1,4 +1,4 @@
-// Крок 4. Замініть дані-приклад на дані з пропсів і виведіть картки через map.
+// Крок 2. Замініть дані-приклад на дані з пропсів і виведіть картки через map.
 
 import clsx from "clsx";
 import { Clock, Star, Users } from "lucide-react";
@@ -13,7 +13,7 @@ export function RecipeGrid() {
           <span className={styles.thumb}>
             <img
               className={styles.image}
-              src="https://cdn.dummyjson.com/recipe-images/1.webp"
+              src="https://recipe-box-api.goit.study/images/recipes/1.webp"
               alt="Classic Margherita Pizza"
               loading="lazy"
             />
@@ -32,6 +32,7 @@ export function RecipeGrid() {
               <span className={styles.metaItem}>
                 <Users size={16} />4
               </span>
+              {/* Оцінку показуємо, лише якщо вона не null */}
               <span className={styles.metaItem}>
                 <Star size={16} />
                 4.6

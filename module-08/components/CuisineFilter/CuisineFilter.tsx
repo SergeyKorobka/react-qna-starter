@@ -14,15 +14,10 @@ export function CuisineFilter({ cuisines }: CuisineFilterProps) {
     "cuisine",
     parseAsString.withDefault("").withOptions({ shallow: false }),
   );
-  const [, setPage] = useQueryState(
-    "page",
-    parseAsString.withOptions({ shallow: false }),
-  );
 
   const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     // Порожнє значення збігається з withDefault(""), тому nuqs прибирає параметр з адреси.
     setCuisine(event.target.value);
-    setPage(null);
   };
 
   return (

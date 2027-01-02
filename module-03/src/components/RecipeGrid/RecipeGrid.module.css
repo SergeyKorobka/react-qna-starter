@@ -1,5 +1,5 @@
 /*
- * Крок 4. Структура картки:
+ * Крок 2. Структура картки:
  *   ul.grid → li → button.card → span.thumb (img.image, span.badge)
  *                              → span.info  (span.cuisine, span.name, span.meta → span.metaItem)
  *

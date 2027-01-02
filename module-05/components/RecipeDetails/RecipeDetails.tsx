@@ -1,10 +1,15 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { DifficultyBadge } from "@/components/DifficultyBadge/DifficultyBadge";
+import type { Recipe } from "@/types/recipe";
 import styles from "./RecipeDetails.module.css";
 
-// Крок 5. Отримайте recipe через пропси й замініть дані-приклад
-export function RecipeDetails() {
+type RecipeDetailsProps = {
+  recipe: Recipe;
+};
+
+export function RecipeDetails({ recipe }: RecipeDetailsProps) {
   return (
     <div className={styles.wrapper}>
       <Link href="/recipes" className={styles.backLink}>
@@ -12,25 +17,37 @@ export function RecipeDetails() {
         All recipes
       </Link>
       <article className={styles.card}>
-        {/* Крок 5. Image з класом styles.image, 760 × 428 */}
+        <Image
+          className={styles.image}
+          src={recipe.image}
+          alt=""
+          width={760}
+          height={428}
+        />
         <div className={styles.body}>
           <div className={styles.heading}>
-            <DifficultyBadge difficulty="Easy" />
-            <h1>Classic Margherita Pizza</h1>
-            <p className={styles.meta}>Italian · 35 min · 4 servings</p>
+            <DifficultyBadge difficulty={recipe.difficulty} />
+            <h1>{recipe.name}</h1>
+            <p className={styles.meta}>
+              {recipe.cuisine} · {recipe.timeMinutes} min · {recipe.servings}{" "}
+              servings
+            </p>
           </div>
           <section>
             <h2 className={styles.subtitle}>Ingredients</h2>
-            {/* Крок 5. Один li для кожного інгредієнта */}
+            {/* id у рядків немає, а список не змінюється, тому key — сам текст. */}
             <ul className={styles.list}>
-              <li>Pizza dough</li>
+              {recipe.ingredients.map((ingredient) => (
+                <li key={ingredient}>{ingredient}</li>
+              ))}
             </ul>
           </section>
           <section>
             <h2 className={styles.subtitle}>Instructions</h2>
-            {/* Крок 5. Один li для кожного кроку приготування */}
             <ol className={styles.list}>
-              <li>Preheat the oven to 475°F (245°C).</li>
+              {recipe.instructions.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
             </ol>
           </section>
         </div>

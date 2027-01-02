@@ -1,15 +1,3 @@
-/*
- * Готові класи для App:
- *
- * .toolbar, .heading — заголовок результатів і фільтр (кроки 4 і 8):
- *   <div className={styles.toolbar}>
- *     <h2 className={styles.heading}>Results for “{query}”</h2>
- *   </div>
- *
- * .message — текст, коли фільтр нічого не знайшов (крок 8):
- *   <p className={styles.message}>No recipes with this difficulty.</p>
- */
-
 .app {
   min-height: 100vh;
 }
@@ -47,26 +35,9 @@
   padding: 36px 20px 64px;
 }
 
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
-  margin-bottom: 20px;
-}
-
 .heading {
+  margin-bottom: 20px;
   font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.01em;
-  overflow-wrap: anywhere;
-}
-
-.message {
-  padding: 40px 20px;
-  text-align: center;
-  color: var(--color-text-muted);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-m);
 }

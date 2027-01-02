@@ -1,9 +1,15 @@
-import type { Recipe, RecipesResponse } from "@/types/recipe";
+import type { Recipe, RecipePayload, RecipesResponse } from "@/types/recipe";
 
+type ErrorResponse = {
+  message?: string;
+};
+
+// Крок 1. Отримайте query: RecipesQuery і додайте до адреси search та cuisine
 export async function getRecipes() {
-  const res = await fetch(`${process.env.API_URL}/recipes`);
+  const res = await fetch(`${process.env.API_URL}/recipes`, {
+    headers: { Authorization: `Bearer ${process.env.API_TOKEN}` },
+  });
 
-  // fetch не кидає помилку на відповіді 4xx і 5xx, тому перевіряємо res.ok самі.
   if (!res.ok) {
     throw new Error("Failed to load recipes");
   }
@@ -13,7 +19,9 @@ export async function getRecipes() {
 }
 
 export async function getRecipeById(id: string) {
-  const res = await fetch(`${process.env.API_URL}/recipes/${id}`);
+  const res = await fetch(`${process.env.API_URL}/recipes/${id}`, {
+    headers: { Authorization: `Bearer ${process.env.API_TOKEN}` },
+  });
 
   if (res.status === 404) {
     return null;
@@ -25,4 +33,34 @@ export async function getRecipeById(id: string) {
 
   const recipe: Recipe = await res.json();
   return recipe;
+}
+
+export async function createRecipe(payload: RecipePayload) {
+  const res = await fetch(`${process.env.API_URL}/recipes`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.API_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!res.ok) {
+    // Сервер пояснює причину в полі message. Цей текст побачить користувач.
+    const errorData: ErrorResponse = await res.json();
+    throw new Error(
+      errorData.message ?? "Could not save the recipe. Try again.",
+    );
+  }
+}
+
+export async function deleteRecipe(id: string) {
+  const res = await fetch(`${process.env.API_URL}/recipes/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${process.env.API_TOKEN}` },
+  });
+
+  if (!res.ok) {
+    throw new Error("Failed to delete the recipe");
+  }
 }

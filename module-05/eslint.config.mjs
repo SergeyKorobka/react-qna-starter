@@ -12,8 +12,6 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Локальний API на Node.js не входить у застосунок
-    "server/**",
   ]),
 ]);
 

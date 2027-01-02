@@ -1,31 +1,36 @@
 import Link from "next/link";
 import { Clock, Star } from "lucide-react";
 import { DifficultyBadge } from "@/components/DifficultyBadge/DifficultyBadge";
+import type { Recipe } from "@/types/recipe";
 import styles from "./RecipeCard.module.css";
 
-// Крок 4. Отримайте recipe через пропси й замініть дані-приклад
-export function RecipeCard() {
+type RecipeCardProps = {
+  recipe: Recipe;
+};
+
+export function RecipeCard({ recipe }: RecipeCardProps) {
   return (
-    <Link href="/recipes/1" className={styles.card}>
+    <Link href={`/recipes/${recipe.id}`} className={styles.card}>
       <span className={styles.thumb}>
-        {/* Крок 4. Image з класом styles.image, 400 × 300 */}
+        {/* Крок 3. Image з класом styles.image, 400 × 300 */}
         <span className={styles.badge}>
-          <DifficultyBadge difficulty="Easy" />
+          <DifficultyBadge difficulty={recipe.difficulty} />
         </span>
       </span>
       <span className={styles.info}>
-        <span className={styles.cuisine}>Italian</span>
-        <span className={styles.name}>Classic Margherita Pizza</span>
+        <span className={styles.cuisine}>{recipe.cuisine}</span>
+        <span className={styles.name}>{recipe.name}</span>
         <span className={styles.meta}>
           <span className={styles.metaItem}>
             <Clock size={16} />
-            35 min
+            {recipe.timeMinutes} min
           </span>
-          {/* Крок 4. Показуйте оцінку, лише якщо rating не null */}
-          <span className={styles.metaItem}>
-            <Star size={16} />
-            4.6
-          </span>
+          {recipe.rating !== null && (
+            <span className={styles.metaItem}>
+              <Star size={16} />
+              {recipe.rating}
+            </span>
+          )}
         </span>
       </span>
     </Link>

@@ -20,7 +20,7 @@ export function RecipeModal() {
 
         <img
           className={styles.image}
-          src="https://cdn.dummyjson.com/recipe-images/1.webp"
+          src="https://recipe-box-api.goit.study/images/recipes/1.webp"
           alt="Classic Margherita Pizza"
         />
 
@@ -30,12 +30,8 @@ export function RecipeModal() {
 
           <dl className={styles.facts}>
             <div className={styles.fact}>
-              <dt>Prep</dt>
-              <dd>20 min</dd>
-            </div>
-            <div className={styles.fact}>
-              <dt>Cook</dt>
-              <dd>15 min</dd>
+              <dt>Time</dt>
+              <dd>35 min</dd>
             </div>
             <div className={styles.fact}>
               <dt>Servings</dt>

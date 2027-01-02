@@ -1,17 +1,22 @@
 # Q&A-сесія: Форми з React Hook Form M4
 
-Застосунок **Recipe Book**: форма нового рецепта з перевіркою полів і відправкою на сервер. Задача одна, ментор розвʼязує її по кроках.
+Продовжуємо **Recipe Box** з модуля 3: додаємо форму нового рецепта з перевіркою полів і відправкою на сервер. Новий рецепт зʼявляється першим у списку поруч із формою.
 
-Компоненти з розміткою і стилями вже створено в папці `src/components`, тому весь час іде на схему, перевірку й відправку. Місця, де розмітка додається динамічно, позначено коментарями з прикладом і потрібним класом.
-
-Дані беремо з навчального API [DummyJSON](https://dummyjson.com/docs/recipes). Він приймає новий рецепт і повертає його з `id`, але нічого не зберігає. Тому `id` щоразу однаковий.
+Стартовий проєкт — це готовий результат модуля 3. Розмітка форми, стилі, запит кухонь і допоміжна функція `splitLines` уже є, тому весь час іде на React Hook Form, схему й відправку.
 
 ## Як запустити
 
-```bash
-npm install
-npm run dev
-```
+1. Встановити залежності: `npm install`.
+2. Скопіювати `.env.example` у `.env.local`. Адреса бекенда там уже вписана.
+3. Отримати токен: відкрити Swagger бекенда (`<адреса бекенда>/docs`), розгорнути `POST /tokens`, натиснути **Try it out**, вписати свій email і натиснути **Execute**. У відповіді буде поле `token`.
+4. Вписати токен у `VITE_API_TOKEN` у файлі `.env.local`.
+5. Запустити застосунок: `npm run dev`. Після змін у `.env.local` перезапустити цю команду.
+
+Поки бекенд не розміщено на сервері, запустіть [recipe-box-api](https://github.com/SergeyKorobka/recipe-box-api) локально: `npm install`, `cp .env.example .env`, `npm run dev`. У `.env.local` тоді вкажіть `VITE_API_URL=http://localhost:3001`.
+
+Токен один для модулів 3–7. З ним ви працюєте з власною копією 50 рецептів: те, що ви додасте в одному модулі, буде видно і в наступних.
+
+Якщо бекенд відповідає `Invalid token. Get a new one with POST /tokens`, отримайте токен ще раз.
 
 ## Перевірка
 
@@ -22,223 +27,193 @@ npm run build
 
 ## Структура
 
+Нове порівняно з модулем 3:
+
 ```txt
 src/
-├── components/
-│   ├── App/
-│   ├── RecipeForm/
-│   └── RecipePreview/
-├── services/
-│   └── recipeService.ts
-├── types/
-│   └── recipe.ts
-├── index.css
-├── main.tsx
-└── vite-env.d.ts
+├── components/RecipeForm/
+├── schemas/recipe.ts
+└── utils/splitLines.ts      готова функція: текст → масив рядків
 ```
 
-Усі файли зі схеми вже є. Створити потрібно тільки `.env.local` (крок 1).
+У `types/recipe.ts` додано готовий тип `RecipePayload`, у `recipeService.ts` — готову функцію `fetchCuisines`.
+
+## API
+
+| Запит           | Успіх                  | Помилки                                         |
+| --------------- | ---------------------- | ----------------------------------------------- |
+| `GET /cuisines` | 200, масив назв кухонь | 401                                             |
+| `POST /recipes` | 201, створений рецепт  | 400 — поле не підходить, 409 — така назва вже є |
+
+Помилки приходять у форматі `{ "message": "…" }`. Фото сервер не приймає: кожен новий рецепт отримує стандартне зображення.
 
 ## Тексти повідомлень
 
-Тексти помилок для полів форми — у таблицях кроків 3 і 4. Решта текстів:
+Тексти помилок для полів — у таблицях кроків 2 і 3.
 
-| Де | Коли | Текст |
-| --- | --- | --- |
-| `fetchCuisines`, `throw new Error` | відповідь неуспішна, `!res.ok` | `` `Request failed with status ${res.status}` `` |
-| `App`, клас `message` | кухні не завантажились | `Could not load cuisines. Please reload the page.` |
-| `createRecipe`, `throw new Error` | відповідь неуспішна, `!res.ok` | `message` з відповіді або `Could not add the recipe. Try again.` |
-| `createRecipe`, `throw new Error` | запит не дійшов до сервера, `.catch` на `fetch` | `No connection to the server. Try again.` |
-| `RecipeForm`, `setError("root", …)` | помилка не є екземпляром `Error` | `Something went wrong. Try again.` |
-| `RecipeForm`, `toast.success` | рецепт додано | `` `Recipe added: ${recipe.name}` `` |
+| Де                                  | Коли                             | Текст                                                            |
+| ----------------------------------- | -------------------------------- | ---------------------------------------------------------------- |
+| `createRecipe`, `throw new Error`   | `!res.ok`                        | `message` з відповіді або `Could not add the recipe. Try again.` |
+| `RecipeForm`, `toast.success`       | рецепт додано                    | `` `Recipe added: ${recipe.name}` ``                             |
+| `RecipeForm`, `setError("root", …)` | помилка не є екземпляром `Error` | `Something went wrong. Try again.`                               |
 
 ## Дані для заповнення форми
 
-| Поле | Значення |
-| --- | --- |
-| Recipe name | `Green borscht` |
-| Cuisine | будь-яка зі списку |
-| Publish date | сьогодні або пізніше |
-| Prep time, min | `45` |
-| Servings | `4` |
-| Difficulty | `Medium` |
-| Meal type | `Lunch` і `Dinner` |
-| Ingredients | `Sorrel`, `Eggs`, `Potatoes` — кожен з нового рядка |
-| Author email | можна не заповнювати |
+| Поле         | Значення                                                                               |
+| ------------ | -------------------------------------------------------------------------------------- |
+| Recipe name  | `Tomato Basil Soup`                                                                    |
+| Cuisine      | `Italian`                                                                              |
+| Difficulty   | `Easy`                                                                                 |
+| Time, min    | `30`                                                                                   |
+| Servings     | `2`                                                                                    |
+| Ingredients  | `Tomatoes`, `Basil`, `Cream` — кожен з нового рядка                                    |
+| Instructions | `Fry the tomatoes.`, `Add basil and cream.`, `Blend and serve.` — кожен з нового рядка |
+
+Якщо показуєте заняття вдруге з тим самим токеном, змініть назву: сервер не приймає однакові.
 
 ## Кроки
 
-Кроки 1–6 — основа. Кроки 7–8 виконуємо, якщо лишається час.
+### 🟢 Крок 1. Поля під керуванням React Hook Form
 
-### 🟢 Крок 1. Кухні для списку
+Підключити всі поля форми до бібліотеки й побачити їхні значення в консолі.
 
-Завантажити список кухонь і передати його у форму. Файли типів і сервісу вже є, у них потрібно дописати типи й код.
-
-1. Скопіювати `.env.example` у `.env.local` і перезапустити `npm run dev`.
-2. У `src/vite-env.d.ts` указати тип змінної `VITE_API_URL`.
-3. У `src/types/recipe.ts` замінити `unknown` на правильні типи за прикладом рецепта нижче. Поля `authorEmail` і `publishDate` — необовʼязкові рядки.
-4. У `src/services/recipeService.ts` прочитати адресу API зі змінної оточення в константу `apiUrl`.
-5. Описати тип відповіді `CuisinesResponse` з полем `recipes`. Кожен елемент масиву містить лише `id` і `cuisine`: отримати такий тип із `Recipe` через `Pick`.
-6. Дописати функцію `fetchCuisines(): Promise<string[]>`. Адреса — `/recipes?limit=0&select=cuisine`: усі рецепти, але тільки з полем `cuisine`.
-7. Якщо `!res.ok`, кинути помилку з текстом `` `Request failed with status ${res.status}` ``.
-8. Отримати масив назв кухонь через `map`, прибрати повтори через `Set`, упорядкувати за абеткою через `toSorted()` і повернути з функції.
-9. Створити в `App` стани `cuisines` (тип `string[]`, початкове значення `[]`) та `isError` (початкове значення `false`).
-10. Завантажити кухні в ефекті з порожнім масивом залежностей. Усередині ефекту оголосити асинхронну функцію `loadCuisines` з `try…catch` і викликати її. У `catch` увімкнути `isError`.
-11. Описати в `RecipeForm` тип `RecipeFormProps` з пропсом `cuisines: string[]` і передати масив з `App`.
-12. Якщо `isError` дорівнює `true`, показати над формою повідомлення:
+1. Першим рядком у тілі `RecipeForm` написати `"use no memo";`. Це вимикає React Compiler для компонента: з ним React Hook Form працює з помилками.
+2. Викликати `useForm` з початковими значеннями:
 
 ```tsx
-<p className={styles.message}>
-  Could not load cuisines. Please reload the page.
-</p>
+const { register, handleSubmit } = useForm({
+  defaultValues: {
+    name: "",
+    cuisine: "",
+    difficulty: undefined,
+    timeMinutes: 30,
+    servings: 2,
+    ingredients: "",
+    instructions: "",
+  },
+});
 ```
 
-Приклад рецепта:
+3. Підключити кожне поле через `register`, наприклад `{...register("name")}`. Для списку `register` стоїть на `select`, а не на опціях. Назви полів — ключі з `defaultValues`.
+4. Передати у форму `onSubmit={handleSubmit((values) => console.log(values))}`.
 
-```json
-{
-  "id": 51,
-  "name": "Green borscht",
-  "cuisine": "Ukrainian",
-  "difficulty": "Medium",
-  "mealType": ["Lunch", "Dinner"],
-  "prepTimeMinutes": 45,
-  "servings": 4,
-  "ingredients": ["Sorrel", "Eggs", "Potatoes"]
-}
+**Перевірте:** після відправки в консолі є обʼєкт з усіма сімома полями. Якщо змінити час, він стає рядком: це виправимо на кроці 3.
+
+**Що тренуємо:** `useForm`, `register`, `handleSubmit`, `defaultValues`.
+
+### 🟡 Крок 2. Схема і помилки під полями
+
+Описати правила в одному місці й показати помилки.
+
+1. У `src/schemas/recipe.ts` створити й експортувати схему `recipeFormSchema` через `z.object`. Правила — у таблиці, текст помилки передати в параметрі `error`. Рядок `export {};` прибрати.
+2. Для `timeMinutes` і `servings` поки написати лише `z.coerce.number()`.
+3. Експортувати тип: `export type RecipeFormValues = z.infer<typeof recipeFormSchema>;`.
+4. Додати в `useForm` параметри `resolver: zodResolver(recipeFormSchema)` і `mode: "onTouched"`.
+5. Додати `noValidate` на форму, щоб помилки показувала тільки схема.
+6. Отримати `errors` через `formState: { errors }` і показати помилку під кожним полем. Готові рядки лежать у коментарях «Крок 2» і «Крок 3».
+
+| Поле           | Правило                                        | Текст помилки                                   |
+| -------------- | ---------------------------------------------- | ----------------------------------------------- |
+| `name`         | `trim()`, від 3 до 60 символів                 | `At least 3 characters` / `Up to 60 characters` |
+| `cuisine`      | `min(1)`: невибраний список дає порожній рядок | `Choose a cuisine`                              |
+| `difficulty`   | `z.enum(["Easy", "Medium", "Hard"])`           | `Choose a difficulty`                           |
+| `ingredients`  | `trim()`, `min(1)`                             | `Add at least one ingredient`                   |
+| `instructions` | `trim()`, `min(1)`                             | `Add at least one step`                         |
+
+Приклад правила:
+
+```ts
+name: z
+  .string()
+  .trim()
+  .min(3, { error: "At least 3 characters" })
+  .max(60, { error: "Up to 60 characters" }),
 ```
 
-**Перевірте:** `console.log(cuisines)` у `RecipeForm` показує масив кухонь без повторів.
+**Перевірте:** порожня форма не відправляється, рамки полів з помилками червоні. Помилка назви зникає після третьої літери.
 
-**Що тренуємо:** повторення модуля 3: змінні оточення, сервіс, запит в ефекті; службовий тип `Pick`.
+**Що тренуємо:** правила Zod, порядок `trim` і `min`, `z.enum`, `z.infer`, `zodResolver`, `formState.errors`, режим `onTouched`.
 
-### 🟢 Крок 2. Поля під керуванням React Hook Form
+### 🟡 Крок 3. Числа
 
-Підключити всі поля форми до бібліотеки.
+Поле `type="number"` віддає рядок, а порожнє поле після перетворення стає нулем. Додати правила, які це враховують.
 
-1. Описати над компонентом схему `recipeSchema` поки без правил: `z.string()` для текстових полів, списку, радіокнопок і дати, `z.array(z.string())` для чекбоксів, `z.coerce.number()` для чисел. Назви полів — у таблиці нижче.
-2. Вивести тип `RecipeFormValues` через `z.infer<typeof recipeSchema>`.
-3. Першим рядком у тілі компонента написати `"use no memo";`.
-4. Викликати `useForm<RecipeFormValues>` з `defaultValues`: `prepTimeMinutes` — `30`, `servings` — `2`, `mealType` — `[]`, решта — порожні рядки.
-5. Підключити кожне поле через `register`. Усі радіокнопки отримують одну назву `difficulty`, усі чекбокси — `mealType`. Для списку `register` стоїть на `select`, а не на опціях.
-6. Вивести опції списку з масиву `cuisines` через `map`. `key`, `value` і текст — назва кухні. Опцію `Choose a cuisine` залишити першою.
-7. Написати `handleFormSubmit(values: RecipeFormValues)`, яка виводить значення в консоль, і передати її в `onSubmit` форми як `handleSubmit(handleFormSubmit)`.
+1. Після `z.coerce.number()` додати `int`, `min` і `max` з таблиці.
 
-| Підпис у формі | Назва поля |
-| --- | --- |
-| Recipe name | `name` |
-| Cuisine | `cuisine` |
-| Publish date | `publishDate` |
-| Prep time, min | `prepTimeMinutes` |
-| Servings | `servings` |
-| Difficulty | `difficulty` |
-| Meal type | `mealType` |
-| Ingredients | `ingredients` |
-| Author email | `authorEmail` |
+| Поле          | Правило            | Текст помилки                                                       |
+| ------------- | ------------------ | ------------------------------------------------------------------- |
+| `timeMinutes` | ціле, від 1 до 600 | `Enter a whole number` / `At least 1 minute` / `Up to 600 minutes`  |
+| `servings`    | ціле, від 1 до 20  | `Enter a whole number` / `At least 1 serving` / `Up to 20 servings` |
 
-**Перевірте:** після відправки в консолі є обʼєкт з усіма девʼятьма полями. Числа поки що можуть бути рядками: схему ще не підключено до форми. ESLint підкреслить `recipeSchema`, бо поки що з неї беремо лише тип. Попередження зникне на кроці 3.
+**Перевірте:** порожній час дає `At least 1 minute`, `2.5` порції — `Enter a whole number`. У консолі обидва значення — числа.
 
-**Що тренуємо:** `useForm`, `register`, `handleSubmit`, `defaultValues`, `z.infer`, різні типи полів.
+**Що тренуємо:** `z.coerce.number`, перевірку порожнього числового поля.
 
-### 🟡 Крок 3. Правила і помилки під полями
+### 🟡 Крок 4. Відправка на сервер
 
-Додати в схему прості правила, підключити її до форми й показати помилки.
+Надіслати рецепт і показати його у списку.
 
-1. Додати в схему правила з таблиці. Текст помилки передати в параметрі `error`.
-2. Підключити схему в `useForm` через `resolver: zodResolver(recipeSchema)` і додати `mode: "onTouched"`. Узагальнений тип `<RecipeFormValues>` прибрати.
-3. Додати `noValidate` на форму.
-4. Отримати `errors` з `formState` і показати помилку під кожним полем, крім Meal type. Готові рядки лежать у коментарях «Крок 3».
+1. Дописати в сервісі `createRecipe(payload: RecipePayload): Promise<Recipe>`. Метод — `POST`, адреса — `/recipes`, тіло — `JSON.stringify(payload)`, заголовки:
 
-| Поле | Правило | Текст помилки |
-| --- | --- | --- |
-| `name` | від 3 до 60 символів без пробілів по краях | `At least 3 characters` / `Up to 60 characters` |
-| `cuisine` | обовʼязкове, `min(1)` | `Choose a cuisine` |
-| `difficulty` | обовʼязкове, `min(1)` | `Choose a difficulty` |
-| `ingredients` | від 1 до 500 символів без пробілів по краях | `Add at least one ingredient` / `Up to 500 characters` |
+```ts
+headers: {
+  Authorization: `Bearer ${apiToken}`,
+  "Content-Type": "application/json",
+},
+```
 
-**Перевірте:** порожня форма не відправляється, рамки полів з помилками стають червоними. Помилка назви зникає після третьої літери.
+2. Описати тип `ErrorResponse` з необовʼязковим полем `message: string`. Якщо `!res.ok`, прочитати тіло відповіді в змінну цього типу й кинути помилку з `message` або запасним текстом із таблиці.
+3. Повернути рецепт із відповіді сервера.
+4. У `RecipeForm` написати асинхронну `handleFormSubmit(values: RecipeFormValues)` і передати її в `handleSubmit`. Викликати в ній `createRecipe`:
 
-**Що тренуємо:** правила Zod, порядок `trim` і `min`, `zodResolver`, `formState.errors`, режим `onTouched`.
+```tsx
+const recipe = await createRecipe({
+  ...values,
+  ingredients: splitLines(values.ingredients),
+  instructions: splitLines(values.instructions),
+});
+```
 
-### 🟡 Крок 4. Особливі поля
+5. Показати `toast.success` з назвою з відповіді сервера.
+6. Додати в `RecipeFormProps` проп `onCreated: (recipe: Recipe) => void` і викликати його після сповіщення. В `App` передати функцію, яка додає рецепт на початок списку:
 
-Додати правила для полів, які дають не те значення, якого чекаємо. Помилки під ними вже виводяться з кроку 3.
+```tsx
+const addRecipe = (recipe: Recipe) => {
+  setRecipes((prevRecipes) => [recipe, ...prevRecipes]);
+};
+```
 
-| Поле | Правило | Текст помилки |
-| --- | --- | --- |
-| `prepTimeMinutes` | число від 1 до 600 | `At least 1 minute` / `Up to 600 minutes` |
-| `servings` | число від 1 до 20 | `At least 1 serving` / `Up to 20 servings` |
-| `authorEmail` | необовʼязкове; якщо заповнене — коректний email | `Enter a valid email` |
-| `publishDate` | обовʼязкове; не раніше сьогодні | `Select a date` / `This date is in the past` |
+7. Отримати `isSubmitting` з `formState`. Поки триває запит, кнопка неактивна і має текст `Adding...`.
+8. Очистити форму після успіху. `reset` отримати з `useForm`, `isSubmitSuccessful` — з `formState`:
 
-1. Для чисел додати `min` і `max` після `z.coerce.number()`.
-2. Для email використати `z.email(...).or(z.literal(""))`.
-3. Для дати поставити `min(1)`, а після нього `refine` з порівнянням із `new Date().toLocaleDateString("en-CA")`.
+```tsx
+useEffect(() => {
+  if (isSubmitSuccessful) {
+    reset();
+  }
+}, [isSubmitSuccessful, reset]);
+```
 
-**Перевірте:** порожній час дає `At least 1 minute`, порожній email не дає помилки, а вчорашня дата дає `This date is in the past`.
+**Перевірте:** рецепт зʼявляється першим у списку зі стандартним зображенням, поля повертаються до початкових значень. У Network `ingredients` — масив, а `servings` — число.
 
-**Що тренуємо:** `z.coerce.number`, необовʼязкове поле через `or`, власне правило `refine`.
+**Що тренуємо:** POST-запит, перетворення даних форми для сервера, `isSubmitting`, `reset` в ефекті, оновлення списку без нового запиту.
 
-### 🟡 Крок 5. Відправка на сервер
+### 🟡 Крок 5. Помилка сервера
 
-Надіслати рецепт POST-запитом.
+Показати причину помилки над кнопкою і зберегти введені дані.
 
-1. Дописати в сервісі функцію `createRecipe`. Параметр `recipe` має тип `Omit<Recipe, "id">`, бо `id` дає сервер. Тип результату — `Promise<Recipe>`.
-2. Виконати запит на `/recipes/add`: метод `POST`, заголовок `Content-Type: application/json`, тіло — `JSON.stringify(recipe)`.
-3. Якщо `!res.ok`, кинути помилку з текстом `Could not add the recipe. Try again.`.
-4. Повернути з функції рецепт із відповіді сервера.
-5. Зробити `handleFormSubmit` асинхронною і викликати в ній `createRecipe`. Передати всі значення форми, а `ingredients` перетворити з рядка на масив: поділити за переносом рядка (`"\n"`), прибрати пробіли по краях і порожні рядки.
-6. Показати `` toast.success(`Recipe added: ${recipe.name}`) ``. Назву взяти з відповіді сервера.
-7. Додати `<Toaster theme="light" />` з бібліотеки `sonner` в кінець розмітки `App`.
-8. Отримати `isSubmitting` з `formState`. Поки триває запит, кнопка неактивна і має текст `Adding...`.
+1. Обгорнути вміст `handleFormSubmit` у `try…catch`.
+2. У `catch` викликати `setError`, який отримуємо з `useForm`:
 
-Помилку запиту тут ще ніхто не ловить, вона потрапить у консоль. Користувачу покажемо її на кроці 7.
+```tsx
+setError("root", {
+  message:
+    error instanceof Error ? error.message : "Something went wrong. Try again.",
+});
+```
 
-**Перевірте:** у Network є POST-запит, `ingredients` у ньому — масив, а `servings` — число.
+3. Показати `errors.root` над кнопкою. Готовий рядок лежить у коментарі «Крок 5».
 
-**Що тренуємо:** POST-запит, `Omit`, перетворення даних форми, `isSubmitting`.
+**Перевірте:** назва `Classic Margherita Pizza` дає `A recipe with this name already exists`, введені дані лишаються у формі. Змініть назву й відправте ще раз: помилка зникає.
 
-### 🟡 Крок 6. Скидання форми
-
-Очистити форму після успішної відправки.
-
-1. Отримати з `useForm` метод `reset` і значення `isSubmitSuccessful` з `formState`.
-2. Написати ефект: якщо `isSubmitSuccessful` дорівнює `true`, викликати `reset()`.
-3. Указати `isSubmitSuccessful` і `reset` у масиві залежностей.
-
-**Перевірте:** після відправки поля повертаються до початкових значень, а помилка не зʼявляється з першої літери.
-
-**Що тренуємо:** `isSubmitSuccessful`, `reset` в ефекті, залежності ефекту.
-
-### 🔴 Крок 7. Помилка сервера
-
-Показати помилку над кнопкою і зберегти введені дані.
-
-1. У `createRecipe` додати `.catch` на `fetch` і кинути в ньому помилку з текстом `No connection to the server. Try again.`.
-2. Описати в сервісі тип `ErrorResponse` з необовʼязковим полем `message` типу `string`.
-3. Якщо `!res.ok`, прочитати тіло відповіді: `await res.json().catch(() => ({}))`. Кинути помилку з текстом із поля `message`, а якщо його немає — із запасним текстом `Could not add the recipe. Try again.`.
-4. У `handleFormSubmit` обгорнути запит і сповіщення у `try…catch`.
-5. У `catch` викликати `setError("root", { message })`. Якщо помилка є екземпляром `Error`, узяти її `message`, інакше — текст `Something went wrong. Try again.`.
-6. Показати `errors.root` над кнопкою. Готовий рядок лежить у коментарі «Крок 7».
-
-**Перевірте два сценарії:**
-
-- DevTools → Network → Offline: зʼявляється `No connection to the server. Try again.`, дані лишаються у формі.
-- Тимчасово замініть у `createRecipe` адресу `/recipes/add` на `/http/400/This recipe already exists`. Сервер відповість кодом 400, і цей текст буде над кнопкою. Потім поверніть адресу назад.
-
-**Що тренуємо:** `try…catch` у сабміті, `setError("root")`, `unknown` та `instanceof Error`.
-
-### 🔴 Крок 8. Останній рецепт (додатково)
-
-Показати доданий рецепт праворуч від форми й зберегти його після перезавантаження. Розмітка картки вже є в `RecipePreview`.
-
-1. Описати тип `RecipePreviewProps` з пропсом `recipe: Recipe` і замінити дані-приклад на дані рецепта. Складність вивести малими літерами через `toLowerCase()`.
-2. Вивести `mealType` через `map`, `key` — назва. Список показувати, лише якщо масив не порожній.
-3. Інгредієнти вивести одним рядком через `join(", ")`.
-4. Створити в `App` стан `lastRecipe` через `useLocalStorage<Recipe | null>("qna-last-recipe", null)` з бібліотеки `usehooks-ts`.
-5. Додати в `RecipeFormProps` проп `onCreated: (recipe: Recipe) => void` і викликати його після сповіщення про успіх. В `App` передати в нього функцію зміни `lastRecipe`.
-6. Якщо `lastRecipe` не дорівнює `null`, показати `RecipePreview`, інакше — текст із класом `empty`, який уже є в розмітці.
-
-**Перевірте:** після відправки рецепт зʼявляється праворуч і лишається на місці після перезавантаження сторінки.
-
-**Що тренуємо:** хук з бібліотеки, `useLocalStorage`, колбек у пропсах, умовний рендеринг.
+**Що тренуємо:** `setError("root")`, `unknown` у `catch`, `instanceof Error`, помилку, яку знає лише сервер.

@@ -1,3 +1,3 @@
-// Крок 3. Функція getRecipes: запит на /recipes, повертає RecipesResponse
+// Крок 2. Функція getRecipes: запит на /recipes із токеном, повертає RecipesResponse
 
-// Крок 5. Функція getRecipeById(id): запит на /recipes/:id, повертає Recipe
+// Крок 4. Функція getRecipeById(id): запит на /recipes/:id із токеном, повертає Recipe

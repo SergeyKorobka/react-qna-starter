@@ -20,11 +20,9 @@ export async function getRecipes(query: RecipesQuery) {
     searchParams.set("cuisine", query.cuisine);
   }
 
-  if (query.page) {
-    searchParams.set("page", query.page);
-  }
-
-  const res = await fetch(`${process.env.API_URL}/recipes?${searchParams}`);
+  const res = await fetch(`${process.env.API_URL}/recipes?${searchParams}`, {
+    headers: { Authorization: `Bearer ${process.env.API_TOKEN}` },
+  });
 
   if (!res.ok) {
     throw new Error("Failed to load recipes");
@@ -35,7 +33,9 @@ export async function getRecipes(query: RecipesQuery) {
 }
 
 export async function getRecipeById(id: string) {
-  const res = await fetch(`${process.env.API_URL}/recipes/${id}`);
+  const res = await fetch(`${process.env.API_URL}/recipes/${id}`, {
+    headers: { Authorization: `Bearer ${process.env.API_TOKEN}` },
+  });
 
   if (res.status === 404) {
     return null;
@@ -52,11 +52,15 @@ export async function getRecipeById(id: string) {
 export async function createRecipe(payload: RecipePayload) {
   const res = await fetch(`${process.env.API_URL}/recipes`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      Authorization: `Bearer ${process.env.API_TOKEN}`,
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify(payload),
   });
 
   if (!res.ok) {
+    // Сервер пояснює причину в полі message. Цей текст побачить користувач.
     const errorData: ErrorResponse = await res.json();
     throw new Error(
       errorData.message ?? "Could not save the recipe. Try again.",
@@ -67,6 +71,7 @@ export async function createRecipe(payload: RecipePayload) {
 export async function deleteRecipe(id: string) {
   const res = await fetch(`${process.env.API_URL}/recipes/${id}`, {
     method: "DELETE",
+    headers: { Authorization: `Bearer ${process.env.API_TOKEN}` },
   });
 
   if (!res.ok) {

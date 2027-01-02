@@ -1,16 +1,12 @@
 /*
- * Адресу API прочитайте в константу apiUrl зі змінної import.meta.env.VITE_API_URL.
+ * Адресу API і токен прочитайте в константи apiUrl та apiToken зі змінних
+ * import.meta.env.VITE_API_URL та import.meta.env.VITE_API_TOKEN.
  * Тип відповіді сервера — RecipesResponse з полем recipes.
  */
 
-// Крок 2. Пошук рецептів за назвою
+// Крок 1. Рецепти: усі або знайдені за назвою
 export async function fetchRecipes() {
-  // Запит: GET /recipes/search, параметр q
-  // Якщо !res.ok: throw new Error(`Request failed with status ${res.status}`);
-}
-
-// Крок 7. Шість рецептів з найвищим рейтингом
-export async function fetchPopularRecipes() {
-  // Запит: GET /recipes, параметри sortBy=rating, order=desc, limit=6
+  // Запит: GET /recipes, параметр search
+  // Заголовок: Authorization: Bearer <токен>
   // Якщо !res.ok: throw new Error(`Request failed with status ${res.status}`);
 }

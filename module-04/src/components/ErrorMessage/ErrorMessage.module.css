@@ -1,0 +1,8 @@
+.text {
+  padding: 20px;
+  text-align: center;
+  color: var(--color-error);
+  background-color: var(--color-error-soft);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-m);
+}
