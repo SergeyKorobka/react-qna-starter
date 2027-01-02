@@ -101,10 +101,25 @@ components/
 Показати велике зображення так, щоб воно не сповільнювало сторінку.
 
 1. Створити в `public` файл `hero.jpg`: перенести його з `assets`.
-2. На головній після `<div className={styles.content}>…</div>` додати `<div className={styles.imageWrapper}>`.
-3. Усередині — `Image` з `next/image`: `className={styles.image}`, `src="/hero.jpg"`, `alt` з таблиці, `fill`.
-4. Додати `sizes="(max-width: 860px) 100vw, 516px"`: на вузькому екрані картинка займає всю ширину, на широкому — 516 пікселів.
-5. Додати `preload`: ця картинка найбільша на першому екрані.
+2. На головній після `<div className={styles.content}>…</div>` додати картинку. `Image` — з `next/image`:
+
+```tsx
+<div className={styles.imageWrapper}>
+  <Image
+    className={styles.image}
+    src="/hero.jpg"
+    alt="Pizza, pasta, salad, curry and tacos on a table"
+    fill
+    sizes="(max-width: 860px) 100vw, 516px"
+    preload
+  />
+</div>
+```
+
+3. Пояснити атрибути:
+   - `fill` — розмір картинки задає обгортка, тому `width` і `height` не потрібні;
+   - `sizes` — на вузькому екрані картинка займає всю ширину, на широкому — 516 пікселів;
+   - `preload` — ця картинка найбільша на першому екрані, її завантажуємо одразу.
 
 **Перевірте:** DevTools → Network → Img: файл надходить у форматі WebP і важить менше за оригінал. Без `sizes` браузер завантажив би більший файл: приберіть атрибут на хвилину й порівняйте.
 
@@ -135,9 +150,27 @@ const inter = Inter({
 
 Додати темну тему, яка памʼятає вибір. Кольори вже є в `globals.css` під `[data-theme="dark"]`.
 
-1. В `app/layout.tsx` усередині `NuqsAdapter` обгорнути `Header`, `main` і `Footer` у `<ThemeProvider attribute="data-theme">`. Імпорт — з `@wrksz/themes/next`.
+1. В `app/layout.tsx` усередині `NuqsAdapter` обгорнути вміст у `ThemeProvider` з `@wrksz/themes/next`:
+
+```tsx
+<NuqsAdapter>
+  <ThemeProvider attribute="data-theme">
+    <Header />
+    <main>{children}</main>
+    <Footer />
+  </ThemeProvider>
+</NuqsAdapter>
+```
+
 2. Додати `suppressHydrationWarning` на `<html>`.
-3. У `Header` після навігації додати `<div className={styles.actions}><ThemeToggle /></div>`.
+3. У `Header` після навігації, за `</Suspense>`, додати кнопку теми:
+
+```tsx
+<div className={styles.actions}>
+  <ThemeToggle />
+</div>
+```
+
 4. У `ThemeToggle` описати тип `Theme`: `"light" | "dark"`. Отримати `const { resolvedTheme, setTheme } = useTheme<Theme>();` з `@wrksz/themes/client`.
 5. Обчислити `isDark`. У темній темі показати іконку `Sun`, у світлій — `Moon`, підпис `aria-label` узяти з таблиці.
 6. За кліком викликати `setTheme` з протилежною темою.

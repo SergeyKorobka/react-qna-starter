@@ -70,7 +70,7 @@ types/
 | Запит              | Відповідь                                                               |
 | ------------------ | ----------------------------------------------------------------------- |
 | `GET /recipes`     | `{ recipes, page, perPage, totalItems, totalPages }`, перші 12 рецептів |
-| `GET /recipes/:id` | один рецепт або статус 404                                              |
+| `GET /recipes/:id` | один рецепт; статус 404, якщо рецепта немає                             |
 
 ## Тексти повідомлень
 
@@ -83,6 +83,9 @@ types/
 | `error.tsx`, текст                 | запит не вдався | `We could not load the recipes. Try again in a moment.` |
 | `not-found.tsx`, заголовок         | рецепта немає   | `Recipe not found`                                      |
 | `not-found.tsx`, текст             | рецепта немає   | `It may have been deleted, or the link is wrong.`       |
+| `error.tsx`, кнопка                | запит не вдався | `Try again`                                             |
+| `not-found.tsx`, посилання         | рецепта немає   | `Back to recipes`                                       |
+| Головна, кнопка                    | завжди          | `View recipes`                                          |
 
 ## Кроки
 
@@ -92,12 +95,30 @@ types/
 
 Показати шапку й футер на всіх сторінках і підсвітити активний пункт меню.
 
-1. В `app/layout.tsx` усередині `<body>` вивести `<Header />`, `<main>{children}</main>` і `<Footer />`.
+1. В `app/layout.tsx` усередині `<body>` замінити вміст на такий:
+
+```tsx
+<body>
+  <Header />
+  <main>{children}</main>
+  <Footer />
+</body>
+```
+
 2. Зробити `NavLink` клієнтським: першим рядком файлу написати `"use client"`.
 3. Отримати поточну адресу через `usePathname` з `next/navigation`.
 4. Обчислити `isActive`: для `href === "/"` адреса має точно збігатися, для інших — починатися з `href`.
 5. Передати в `Link` атрибут `aria-current`: `"page"` для активного пункту, інакше `undefined`. Стилі для нього вже є.
-6. У `Header` замінити `{navFallback}` на `<Suspense fallback={navFallback}>`. Усередині — такий самий `<nav className={styles.nav} aria-label="Main">`, але з двома `NavLink`: `Home` на `/` і `Recipes` на `/recipes`.
+6. У `Header` замінити `{navFallback}` на меню з двома `NavLink`:
+
+```tsx
+<Suspense fallback={navFallback}>
+  <nav className={styles.nav} aria-label="Main">
+    <NavLink href="/">Home</NavLink>
+    <NavLink href="/recipes">Recipes</NavLink>
+  </nav>
+</Suspense>
+```
 
 **Перевірте:** шапка й футер є на головній, пункт Home підкреслено. Сторінки `/recipes` ще немає, тому пункт Recipes відкриває 404.
 
@@ -119,7 +140,14 @@ types/
 </div>
 ```
 
-3. На головній під текстом додати `<ButtonLink href="/recipes">` з текстом `View recipes` та іконкою `<ArrowRight size={18} />` з `lucide-react`.
+3. На головній під текстом додати кнопку. Іконка `ArrowRight` — з `lucide-react`:
+
+```tsx
+<ButtonLink href="/recipes">
+  View recipes
+  <ArrowRight size={18} />
+</ButtonLink>
+```
 
 **Перевірте:** кнопка на головній відкриває `/recipes` без перезавантаження сторінки, там видно одну картку-приклад.
 
@@ -164,8 +192,29 @@ types/
 2. Описати в `RecipeGrid` тип `RecipeGridProps` з пропсом `recipes: Recipe[]` і передати масив зі сторінки.
 3. Вивести картки через `map`. `key` на `<li>` — `recipe.id`.
 4. Описати в `RecipeCard` тип `RecipeCardProps` з пропсом `recipe: Recipe` і замінити дані-приклад на дані рецепта. Посилання веде на `` `/recipes/${recipe.id}` ``.
-5. Рядок з оцінкою показувати, лише якщо `recipe.rating !== null`.
-6. Перед `<span className={styles.badge}>` додати `Image` з `next/image`: `className={styles.image}`, `alt=""`, `width={400}`, `height={300}`. Адреса — `recipe.image ?? "/recipe-placeholder.png"`: для рецепта без фото беремо готову заглушку.
+5. Рядок з оцінкою показувати, лише якщо вона є:
+
+```tsx
+{recipe.rating !== null && (
+  <span className={styles.metaItem}>
+    <Star size={16} />
+    {recipe.rating}
+  </span>
+)}
+```
+
+6. Перед `<span className={styles.badge}>` додати `Image` з `next/image`. Для рецепта без фото беремо готову заглушку `/recipe-placeholder.png`:
+
+```tsx
+<Image
+  className={styles.image}
+  src={recipe.image ?? "/recipe-placeholder.png"}
+  alt=""
+  width={400}
+  height={300}
+/>
+```
+
 7. Відкрити сторінку й прочитати помилку про хост `cdn.dummyjson.com`. Дозволити його в `next.config.ts`:
 
 ```ts
@@ -187,7 +236,18 @@ images: {
 1. Написати в сервісі функцію `getRecipeById(id: string)`: запит на `` `${process.env.API_URL}/recipes/${id}` ``. Якщо `!res.ok`, кинути помилку `Failed to load the recipe`. Повернути значення типу `Recipe`.
 2. Описати в `RecipeDetails` тип `RecipeDetailsProps` з пропсом `recipe: Recipe` і замінити дані-приклад.
 3. Вивести `ingredients` та `instructions` через `map`. `key` — сам текст рядка.
-4. На початку `<article>` додати `Image`: `className={styles.image}`, та сама адреса із заглушкою, `alt=""`, `width={760}`, `height={428}`.
+4. На початку `<article>` додати фото:
+
+```tsx
+<Image
+  className={styles.image}
+  src={recipe.image ?? "/recipe-placeholder.png"}
+  alt=""
+  width={760}
+  height={428}
+/>
+```
+
 5. Створити `app/recipes/[id]/page.tsx` з асинхронним компонентом `RecipePage`. Тип пропсів — `PageProps<"/recipes/[id]">`, імпортувати його не потрібно.
 6. Отримати `id` через `await params`, завантажити рецепт і передати його в `RecipeDetails`.
 
@@ -199,10 +259,27 @@ images: {
 
 Показати стани, які раніше робили через `isLoading` та `isError`.
 
-1. Створити `app/recipes/loading.tsx`: компонент `Loading` повертає `<MessagePanel text="Loading…" role="status" />`.
+1. Створити `app/recipes/loading.tsx` з компонентом `Loading`. Розмітка:
+
+```tsx
+<MessagePanel text="Loading…" role="status" />
+```
+
 2. Створити `app/recipes/error.tsx`. Перший рядок — `"use client"`, назва компонента — `RecipesError`.
 3. Описати тип `RecipesErrorProps`: `error: unknown` і `retry: () => void`.
-4. Показати `MessagePanel` з `role="alert"`, заголовком і текстом з таблиці. Усередині — `<Button variant="secondary" onClick={retry}>Try again</Button>`.
+4. Показати повідомлення з кнопкою:
+
+```tsx
+<MessagePanel
+  title="Something went wrong"
+  text="We could not load the recipes. Try again in a moment."
+  role="alert"
+>
+  <Button variant="secondary" onClick={retry}>
+    Try again
+  </Button>
+</MessagePanel>
+```
 
 **Перевірте:**
 
@@ -218,7 +295,18 @@ images: {
 
 1. У `getRecipeById` перед перевіркою `res.ok` повернути `null`, якщо `res.status === 404`.
 2. У `RecipePage`, якщо рецепта немає, викликати `notFound()` з `next/navigation`.
-3. Створити `app/recipes/[id]/not-found.tsx` з компонентом `RecipeNotFound`: `MessagePanel` із заголовком і текстом з таблиці. Усередині — `<ButtonLink href="/recipes" variant="secondary">Back to recipes</ButtonLink>`.
+3. Створити `app/recipes/[id]/not-found.tsx` з компонентом `RecipeNotFound`. Розмітка:
+
+```tsx
+<MessagePanel
+  title="Recipe not found"
+  text="It may have been deleted, or the link is wrong."
+>
+  <ButtonLink href="/recipes" variant="secondary">
+    Back to recipes
+  </ButtonLink>
+</MessagePanel>
+```
 
 **Перевірте:** `/recipes/hello` показує `Recipe not found`, а `/recipes/1` відкриває піцу.
 

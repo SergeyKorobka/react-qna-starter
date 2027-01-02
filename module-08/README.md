@@ -61,14 +61,24 @@ proxy.ts                  ← створюємо на кроці 6
 
 ## API
 
-| Запит                 | Тіло                  | Успіх                | Помилки  |
-| --------------------- | --------------------- | -------------------- | -------- |
-| `POST /auth/register` | `{ email, password }` | 201 і кука `session` | 400, 409 |
-| `POST /auth/login`    | `{ email, password }` | 200 і кука `session` | 401      |
-| `POST /auth/logout`   | —                     | 204                  | —        |
-| `GET /users/me`       | —                     | 200, користувач      | 401      |
+| Запит | Тіло | Успіх | Помилки |
+| --- | --- | --- | --- |
+| `POST /auth/register` | `{ email, password }` | 201, користувач і кука `session` | 400; 409 `This email is already registered` |
+| `POST /auth/login` | `{ email, password }` | 200, користувач і кука `session` | 401 `Wrong email or password` |
+| `POST /auth/logout` | — | 204 | — |
+| `GET /users/me` | — | 200, користувач | 401 `Log in to continue` |
+
+Користувач — це `{ id, email, createdAt, updatedAt }`. Помилки приходять у форматі `{ "message": "…" }`.
 
 Запити до `/recipes` і `/cuisines` такі самі, як раніше, але без куки `session` відповідають 401.
+
+## Дані для перевірки
+
+| Що | Значення |
+| --- | --- |
+| Перший акаунт | `anna@example.com`, пароль `password123` |
+| Другий акаунт (крок 4) | `bohdan@example.com`, пароль `password123` |
+| Неправильний пароль (крок 3) | `password000` |
 
 ## Тексти повідомлень
 
@@ -123,7 +133,7 @@ cookieStore.set("session", session.value, {
 6. Після `try…catch` викликати `redirect("/recipes")`.
 7. У `RegisterForm` зробити `handleFormSubmit` асинхронною: викликати `registerAction`, помилку показати через `setError("root", { message: result.error })`.
 
-**Перевірте:** зареєструйтеся з будь-яким email і паролем від 8 символів. У DevTools → Application → Cookies є `session` з позначкою HttpOnly. Сторінка `/recipes` ще показує помилку, це виправимо на кроці 4. Повторна реєстрація з тим самим email дає `This email is already registered`.
+**Перевірте:** зареєструйтеся з даними першого акаунта. У DevTools → Application → Cookies є `session` з позначкою HttpOnly. Сторінка `/recipes` ще показує помилку, це виправимо на кроці 4. Повторна реєстрація з тим самим email дає `This email is already registered`.
 
 **Що тренуємо:** `cookies()` у Server Action, атрибути куки, захист від читання через JavaScript.
 
@@ -148,7 +158,13 @@ cookieStore.set("session", session.value, {
 3. Повторити це в `getRecipeById`, `createRecipe` і `deleteRecipe`. У `createRecipe` заголовок `Content-Type` лишається.
 4. У `services/cuisines.ts` розділити функцію на дві. `getCuisines` читає куки й викликає `fetchCuisines(cookieStore.toString())`.
 5. `fetchCuisines(cookie: string)` без `export` містить `"use cache"`, `cacheLife("hours")` і запит із заголовком `Cookie: cookie`. Читати `cookies()` усередині `"use cache"` не можна.
-6. В `app/recipes/new/page.tsx` перенести запит кухонь і форму в асинхронний компонент `NewRecipeContent`. Сторінка без `async` показує його в `<Suspense>` з тим самим `fallback`, що й на `/recipes`.
+6. В `app/recipes/new/page.tsx` перенести запит кухонь і форму в асинхронний компонент `NewRecipeContent`. Сторінка без `async` повертає:
+
+```tsx
+<Suspense fallback={<MessagePanel text="Loading…" role="status" />}>
+  <NewRecipeContent />
+</Suspense>
+```
 
 **Перевірте:** `/recipes` показує рецепти. Додайте рецепт, потім в іншому браузері або у вікні інкогніто зареєструйте другий акаунт: цього рецепта там немає.
 
@@ -161,8 +177,25 @@ cookieStore.set("session", session.value, {
 1. У сервісі написати `logoutUser()`: `POST` на `/auth/logout` із заголовком `Cookie`. Якщо `!res.ok`, кинути помилку.
 2. Написати дію `logoutAction()`: викликати `logoutUser`, видалити куку через `cookieStore.delete("session")` і викликати `redirect("/login")`.
 3. Зробити `UserMenu` асинхронним. Прочитати куки й перевірити `cookieStore.has("session")`.
-4. Якщо куки немає, лишити посилання Log in і Sign up. Якщо є, показати форму з коментаря в компоненті: `<form action={logoutAction}>` з кнопкою Log out.
-5. У `Header` обгорнути `<UserMenu />` у `<Suspense fallback={<div className={styles.userMenuFallback} />}>`.
+4. Якщо куки немає, лишити посилання Log in і Sign up. Якщо є, показати кнопку виходу:
+
+```tsx
+<div className={styles.menu}>
+  <form action={logoutAction}>
+    <Button variant="ghost" type="submit">
+      Log out
+    </Button>
+  </form>
+</div>
+```
+
+5. У `Header` обгорнути `UserMenu` у `<Suspense>`:
+
+```tsx
+<Suspense fallback={<div className={styles.userMenuFallback} />}>
+  <UserMenu />
+</Suspense>
+```
 
 **Перевірте:** Log out відкриває `/login`, кука `session` зникла, у шапці знову Log in і Sign up.
 
@@ -187,7 +220,11 @@ cookieStore.set("session", session.value, {
 1. У `services/users.ts` написати `getCurrentUser()`: `GET` на `/users/me` із заголовком `Cookie`.
 2. На статус 401 повернути `null`: гість — звичайна ситуація. На інші помилки кинути `Error`.
 3. У `UserMenu` замінити перевірку куки на `const user = await getCurrentUser();`.
-4. Перед формою виходу показати `<span className={styles.email}>{user.email}</span>`.
+4. Перед формою виходу показати email:
+
+```tsx
+<span className={styles.email}>{user.email}</span>
+```
 
 **Перевірте:** у шапці є email. Змініть значення куки `session` в DevTools → Application і відкрийте головну: шапка показує Log in, хоча кука є.
 

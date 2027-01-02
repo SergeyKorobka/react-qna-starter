@@ -52,6 +52,20 @@ src/
 | `RecipeForm`, `setError("root", …)` | помилка не є екземпляром `Error` | `Something went wrong. Try again.` |
 | `RecipeForm`, `toast.success` | рецепт додано | `` `Recipe added: ${recipe.name}` `` |
 
+## Дані для заповнення форми
+
+| Поле | Значення |
+| --- | --- |
+| Recipe name | `Green borscht` |
+| Cuisine | будь-яка зі списку |
+| Publish date | сьогодні або пізніше |
+| Prep time, min | `45` |
+| Servings | `4` |
+| Difficulty | `Medium` |
+| Meal type | `Lunch` і `Dinner` |
+| Ingredients | `Sorrel`, `Eggs`, `Potatoes` — кожен з нового рядка |
+| Author email | можна не заповнювати |
+
 ## Кроки
 
 Кроки 1–6 — основа. Кроки 7–8 виконуємо, якщо лишається час.

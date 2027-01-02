@@ -48,6 +48,13 @@ src/
 
 Усі файли зі схеми вже є. Створити потрібно тільки `.env.local` (крок 2).
 
+## Запити для перевірки
+
+| Запит | Результат |
+| --- | --- |
+| `chicken`, `salad`, `pasta` | є рецепти |
+| `zzz` | нічого не знайдено |
+
 ## Тексти повідомлень
 
 | Де                                    | Коли                                | Текст                                            |
@@ -166,7 +173,7 @@ src/
 5. Якщо масив порожній, показати
    `toast.error("No recipes found for your request.")`.
 6. У `catch` увімкнути `isError`, у `finally` вимкнути `isLoading`.
-7. Показати `Loader`, коли `isLoading` дорівнює `true`, і `ErrorMessage`, коли
+7. Усередині `<main>` показати `Loader`, коли `isLoading` дорівнює `true`, і `ErrorMessage`, коли
    `isError` дорівнює `true`.
 8. Додати в `SearchForm` проп `isLoading: boolean` і передати його в `disabled`
    кнопки.

@@ -56,12 +56,14 @@ utils/
 
 ## API
 
-| Запит                                 | Що робить                                                                      |
-| ------------------------------------- | ------------------------------------------------------------------------------ |
-| `GET /recipes?search=&cuisine=&page=` | шукає за назвою, фільтрує за кухнею, по 12 рецептів на сторінку, нові спочатку |
-| `GET /cuisines`                       | масив назв кухонь                                                              |
-| `POST /recipes`                       | створює рецепт; 400 або 409 з полем `message`, якщо дані не підходять          |
-| `DELETE /recipes/:id`                 | видаляє рецепт                                                                 |
+| Запит | Що робить | Успіх | Помилки |
+| --- | --- | --- | --- |
+| `GET /recipes?search=&cuisine=&page=` | шукає за назвою, фільтрує за кухнею, по 12 рецептів на сторінку, нові спочатку | 200, `{ recipes, page, perPage, totalItems, totalPages }` | — |
+| `GET /cuisines` | масив назв кухонь | 200, `["American", "Asian", …]` | — |
+| `POST /recipes` | створює рецепт | 201, рецепт | 400, 409 |
+| `DELETE /recipes/:id` | видаляє рецепт | 200, порожній обʼєкт | 404 |
+
+Помилки 400 і 409 приходять у форматі `{ "message": "…" }`. Для 409 текст — `A recipe with this name already exists`, для 400 — опис поля, яке не підходить.
 
 ## Тексти повідомлень
 
@@ -90,7 +92,15 @@ utils/
 4. У `RecipesPage` отримати проп `searchParams`. Тип пропсів — `PageProps<"/recipes">`.
 5. Прочитати параметри: `const query = await searchParams;`, далі `const search = getSearchParam(query.search);` і так само `cuisine`.
 6. Зібрати їх в обʼєкт `filters` і передати в `getRecipes(filters)`.
-7. Якщо `recipes.length` дорівнює 0, замість `RecipeGrid` показати `MessagePanel` з `role="status"` і текстами з таблиці.
+7. Якщо `recipes.length` дорівнює 0, замість `RecipeGrid` показати повідомлення:
+
+```tsx
+<MessagePanel
+  title="No recipes found"
+  text="Try another name or cuisine."
+  role="status"
+/>
+```
 
 **Перевірте:** `/recipes?search=chicken` показує лише страви з куркою, `/recipes?cuisine=Greek` — дві грецькі, `/recipes?search=zzz` — повідомлення.
 
@@ -100,8 +110,24 @@ utils/
 
 Звʼязати поле пошуку з адресою через бібліотеку `nuqs`.
 
-1. В `app/layout.tsx` обгорнути `Header`, `main` і `Footer` у `NuqsAdapter` з `nuqs/adapters/next/app`.
-2. Вивести `<SearchBox />` над списком в `<div className={styles.filters}>`.
+1. В `app/layout.tsx` обгорнути вміст `<body>` у `NuqsAdapter` з `nuqs/adapters/next/app`:
+
+```tsx
+<NuqsAdapter>
+  <Header />
+  <main>{children}</main>
+  <Footer />
+</NuqsAdapter>
+```
+
+2. Вивести пошук над списком рецептів:
+
+```tsx
+<div className={styles.filters}>
+  <SearchBox />
+</div>
+```
+
 3. У `SearchBox` отримати значення з адреси:
 
 ```tsx
@@ -128,7 +154,14 @@ const [search, setSearch] = useQueryState(
 3. Описати в `CuisineFilter` тип пропсів з `cuisines: string[]` і вивести `option` через `map`. `key`, `value` і текст — назва кухні.
 4. Додати `useQueryState("cuisine", …)` з такими самими налаштуваннями, як у пошуку.
 5. Додати `value` і `onChange` на `select`. Тип події — `React.ChangeEvent<HTMLSelectElement>`. `debounce` тут не потрібен.
-6. Вивести `<CuisineFilter cuisines={cuisines} />` поруч із пошуком.
+6. Вивести фільтр поруч із пошуком:
+
+```tsx
+<div className={styles.filters}>
+  <SearchBox />
+  <CuisineFilter cuisines={cuisines} />
+</div>
+```
 
 **Перевірте:** пошук `chicken` і кухня `Pakistani` разом дають три рецепти. Пункт All cuisines прибирає параметр з адреси.
 
@@ -140,8 +173,22 @@ const [search, setSearch] = useQueryState(
 
 1. У `app/recipes/page.tsx` створити асинхронний компонент `RecipesContent` без експорту. Тип пропсів — `Pick<PageProps<"/recipes">, "searchParams">`.
 2. Перенести в нього читання параметрів, запити, фільтри й список. Повернути їх у фрагменті `<>…</>`.
-3. `RecipesPage` зробити звичайною функцією без `async`: заголовок і `<Suspense>`, а в ньому `<RecipesContent searchParams={searchParams} />`. У `fallback` — `<MessagePanel text="Loading…" role="status" />`.
-4. Так само розділити `app/recipes/[id]/page.tsx`: `await params`, запит і `notFound()` перенести в `RecipeContent` усередині `<Suspense>`.
+3. `RecipesPage` зробити звичайною функцією без `async`: заголовок, а під ним замість фільтрів і списку:
+
+```tsx
+<Suspense fallback={<MessagePanel text="Loading…" role="status" />}>
+  <RecipesContent searchParams={searchParams} />
+</Suspense>
+```
+
+4. Так само розділити `app/recipes/[id]/page.tsx`: `await params`, запит і `notFound()` перенести в асинхронний компонент `RecipeContent`. Сторінка повертає:
+
+```tsx
+<Suspense fallback={<MessagePanel text="Loading…" role="status" />}>
+  <RecipeContent params={params} />
+</Suspense>
+```
+
 5. Видалити `app/recipes/loading.tsx`: його роботу виконує `Suspense`.
 
 **Перевірте:** після оновлення сторінки заголовок Recipes видно одразу, а `Loading…` — лише на місці списку. `npm run build` позначає `/recipes` знаком `◐`: частина сторінки готова заздалегідь.
@@ -165,7 +212,15 @@ const [search, setSearch] = useQueryState(
 
 Надіслати форму на сервер без окремого API у застосунку.
 
-1. У `RecipesPage` поруч із заголовком додати `<ButtonLink href="/recipes/new">` з іконкою `<Plus size={18} />` і текстом `Add recipe`.
+1. У `RecipesPage` одразу після `<h1>` додати кнопку. Іконка `Plus` — з `lucide-react`:
+
+```tsx
+<ButtonLink href="/recipes/new">
+  <Plus size={18} />
+  Add recipe
+</ButtonLink>
+```
+
 2. В `app/recipes/new/page.tsx` зробити сторінку асинхронною, отримати кухні через `getCuisines` і передати їх у форму.
 3. У `services/recipes.ts` написати `createRecipe(payload: RecipePayload)`: метод `POST`, заголовок `Content-Type: application/json`, тіло — `JSON.stringify(payload)`.
 4. Якщо `!res.ok`, прочитати відповідь у змінну типу `ErrorResponse` (одне необовʼязкове поле `message?: string`) і кинути помилку з `message` або запасним текстом з таблиці.
@@ -179,8 +234,20 @@ const [search, setSearch] = useQueryState(
 **Перевірте:**
 
 - Рецепт з назвою `Classic Margherita Pizza` дає помилку `A recipe with this name already exists`, введені дані лишаються у формі.
-- Рецепт з новою назвою, наприклад `Garlic Butter Pasta`, зʼявляється першим у списку.
+- Рецепт з новою назвою зʼявляється першим у списку. Дані для нього — у таблиці нижче.
 - У DevTools → Network запит іде на адресу застосунку, а не на порт 3001.
+
+Дані для перевірки форми:
+
+| Поле | Значення |
+| --- | --- |
+| Name | `Garlic Butter Pasta` |
+| Cuisine | `Italian` |
+| Difficulty | `Easy` |
+| Time, min | `20` |
+| Servings | `2` |
+| Ingredients | `Pasta`, `Butter`, `Garlic` — кожен з нового рядка |
+| Instructions | `Boil the pasta.`, `Melt the butter with garlic.`, `Mix and serve.` — кожен з нового рядка |
 
 **Що тренуємо:** `"use server"`, перевірку даних на сервері, `revalidatePath`, `redirect`, помилку сервера у формі.
 
@@ -192,7 +259,20 @@ const [search, setSearch] = useQueryState(
 2. У `RecipesContent` прочитати `const requestedPage = getSearchParam(query.page);` і викликати `getRecipes({ ...filters, page: requestedPage })`. З відповіді отримати ще `page` і `totalPages`.
 3. Описати в `Pagination` пропси: `page: number`, `totalPages: number`, `filters: RecipesQuery`.
 4. Написати функцію `getPageUrl(pageNumber: number)`: зібрати `URLSearchParams` з `search`, `cuisine` і `page` та повернути `` `/recipes?${params}` ``.
-5. Якщо `page > 1`, показати `<ButtonLink href={getPageUrl(page - 1)} variant="secondary">Previous</ButtonLink>`, інакше — неактивну кнопку з розмітки. Так само `Next` для `page < totalPages`.
+5. Замість кнопки `Previous` показати посилання, якщо попередня сторінка є. За цим зразком зробити `Next`: умова `page < totalPages`, адреса `getPageUrl(page + 1)`.
+
+```tsx
+{page > 1 ? (
+  <ButtonLink href={getPageUrl(page - 1)} variant="secondary">
+    Previous
+  </ButtonLink>
+) : (
+  <Button variant="secondary" disabled>
+    Previous
+  </Button>
+)}
+```
+
 6. Вивести поточні числа в тексті `Page … of …`.
 7. Показувати `Pagination` під списком, лише якщо список не порожній і `totalPages > 1`.
 8. У `SearchBox` і `CuisineFilter` додати `const [, setPage] = useQueryState("page", parseAsString.withOptions({ shallow: false }));`. Разом зі зміною значення викликати `setPage(null)`, у пошуку — з тим самим `debounce`.
@@ -207,7 +287,13 @@ const [search, setSearch] = useQueryState(
 2. У `actions/recipes.ts` написати `deleteRecipeAction(id: string)`: викликати `deleteRecipe`, потім `revalidatePath` для `/recipes` і `` `/recipes/${id}` ``, потім `redirect("/recipes")`.
 3. Описати в `DeleteButton` проп `recipeId: string` і стан `isDeleting` з початковим значенням `false`.
 4. За кліком увімкнути `isDeleting` і викликати дію. Поки вона виконується, кнопка неактивна й показує `Deleting…`.
-5. Наприкінці `RecipeDetails`, після секції Instructions, додати `<div><DeleteButton recipeId={recipe.id} /></div>`.
+5. Наприкінці `RecipeDetails`, після секції Instructions, додати кнопку:
+
+```tsx
+<div>
+  <DeleteButton recipeId={recipe.id} />
+</div>
+```
 
 **Перевірте:** після видалення відкривається список, рецепта в ньому немає.
 
