@@ -208,7 +208,9 @@ useEffect(() => {
 ```tsx
 setError("root", {
   message:
-    error instanceof Error ? error.message : "Something went wrong. Try again.",
+    error instanceof Error
+      ? error.message
+      : "Something went wrong. Try again.",
 });
 ```
 

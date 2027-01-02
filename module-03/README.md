@@ -125,14 +125,12 @@ const res = await fetch(`${apiUrl}/recipes?${params}`, {
 7. Оцінку показувати, лише якщо вона є:
 
 ```tsx
-{
-  recipe.rating !== null && (
-    <span className={styles.metaItem}>
-      <Star size={16} />
-      {recipe.rating}
-    </span>
-  );
-}
+{recipe.rating !== null && (
+  <span className={styles.metaItem}>
+    <Star size={16} />
+    {recipe.rating}
+  </span>
+)}
 ```
 
 8. На клік по картці викликати `onSelect` з рецептом. Поки що передати з `App` функцію, яка виводить рецепт у консоль.
@@ -158,12 +156,8 @@ const res = await fetch(`${apiUrl}/recipes?${params}`, {
 3. На початку `<main>` показати компоненти за умовою:
 
 ```tsx
-{
-  isLoading && <Loader />;
-}
-{
-  isError && <ErrorMessage />;
-}
+{isLoading && <Loader />}
+{isError && <ErrorMessage />}
 ```
 
 **Перевірте:** після оновлення сторінки на мить видно `Loading recipes, please wait...`. Тимчасово зіпсуйте токен у `.env.local` і перезапустіть `npm run dev`: сервер відповідає 401, на сторінці — повідомлення про помилку.
@@ -208,11 +202,9 @@ const handleBackdropClick = (event: React.MouseEvent<HTMLDivElement>) => {
 7. Написати в `App` функцію `closeModal`, яка записує `null` у `selectedRecipe`, і показати вікно:
 
 ```tsx
-{
-  selectedRecipe !== null && (
-    <RecipeModal recipe={selectedRecipe} onClose={closeModal} />
-  );
-}
+{selectedRecipe !== null && (
+  <RecipeModal recipe={selectedRecipe} onClose={closeModal} />
+)}
 ```
 
 **Перевірте:** вікно закривається кнопкою і кліком на бекдроп, а клік усередині вікна його не закриває. У DOM вікно лежить у кінці `body`.
